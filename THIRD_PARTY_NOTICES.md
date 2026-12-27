@@ -14,13 +14,16 @@ No npm runtime packages are bundled. External academic APIs, Google Translate, J
 
 ## Design references
 
-The interface was informed by editorial design patterns in the following public case studies; no third-party page templates, images or proprietary fonts were copied:
+The v6.0 interface was informed by publicly documented product and editorial design principles; no third-party page templates, images, code or proprietary fonts were copied. The page ships no web fonts and loads no assets from these sites.
 
-- La Libre design guidelines — https://dossiers.lalibre.be/tools-design/marque-lalibre.html
-- Mediapart on Fonts In Use — https://fontsinuse.com/uses/74911/mediapart
-- FrameWorks research institute on Constructive — https://www.constructive.co/case-study/frameworks-research-institute-website-design/
-- Arc — Our Design — https://arcmag.org/our-design/
-- Amsterdam Canals on Fonts In Use — https://fontsinuse.com/uses/37813/amsterdam-canals-website
+- Linear — A calmer interface for a product in motion: https://linear.app/now/behind-the-latest-design-refresh
+- Notion: https://www.notion.com/
+- Readwise Reader: https://readwise.io/read
+- Stripe Press: https://press.stripe.com/
+- Radix Themes: https://www.radix-ui.com/themes
+- Vercel Geist: https://vercel.com/geist/introduction
+
+The earlier “editorial print” references used by v5.1–v5.2 (La Libre, Mediapart, FrameWorks, Arc, Amsterdam Canals) are superseded by the v6.0 redesign and remain documented in git history.
 
 ## Project license
 

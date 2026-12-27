@@ -35,8 +35,10 @@ function toast(text, kind = "") {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 5200);
 }
 function scrollToResults() {
-  const target = $(".result-strip"); if (!target) return;
-  scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - 76), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  const target = $("#conclusionsSection"); if (!target) return;
+  const offset = innerWidth < 640 ? 120 : 86;
+  const top = target.getBoundingClientRect().top + scrollY - offset;
+  scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
 /* ---- sanitize restored/share data; only real fields, only http(s) links ---- */
@@ -485,7 +487,7 @@ async function handleAI(kind) {
     if (analyze) {
       const payload = await aiApply();
       renderAll(); saveHistory({ replaceId: S.historyId || null });
-      closeDialog($("#settingsDialog")); selectConclusion(0, { scroll: true });
+      closeDialog($("#settingsDialog")); selectConclusion(0); scrollToResults();
       toast(`AI 已生成 ${S.conclusions.length} 条结论、${S.terms.length} 个术语${payload.badRefs?.length ? `；剔除 ${payload.badRefs.length} 个无效句号` : ""}。`, "ok");
     } else {
       const r = await aiTranslateAll(); renderAll(); saveHistory({ replaceId: S.historyId || null });
@@ -544,7 +546,7 @@ function saveManualConclusion() {
   const c = makeConclusion(text, refs.join(" "), level, refs.length ? "手动批注：由你绑定原文句" : "手动批注：未绑定任何原句，明确标为无依据", "manual");
   S.conclusions.push(c); S.active = S.conclusions.length - 1; S.focusedRef = "";
   closeDialog($("#conclusionDialog")); renderAll(); saveHistory({ replaceId: S.historyId || null });
-  selectConclusion(S.active, { scroll: true }); toast(refs.length ? "已加入证据链，并高亮绑定原句。" : "已加入；没有绑定原句，所以标为无依据。", "ok");
+  selectConclusion(S.active); toast(refs.length ? "已加入证据链，并高亮绑定原句。" : "已加入；没有绑定原句，所以标为无依据。", "ok");
 }
 
 /* ---- citation popover ---- */
@@ -580,4 +582,3 @@ async function restoreInitial() {
   setTimeout(() => queueFulltexts(S.papers), 280);
   return false;
 }
-

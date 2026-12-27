@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="论文摘要对比工具：抓取真实论文摘要与开放获取全文，逐句对照翻译，用证据链比较 2–5 篇论文。">
-<meta name="theme-color" content="#f2ecdf">
-<meta property="og:title" content="论文摘要对比工具 · Paper Comparator">
-<meta property="og:description" content="把 2–5 篇真实论文放到同一张编辑桌上：证据链、开放获取全文、逐句中英对照。">
+<meta name="theme-color" content="#f6f5f1">
+<meta property="og:title" content="论文摘要对比工具 · 先看证据，再读论文">
+<meta property="og:description" content="把 2–5 篇真实论文放在同一张桌上：逐句证据链、开放获取全文、中英对照与可核对结论。">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNCIgZmlsbD0iIzE3MTUxMiIvPjxyZWN0IHg9IjEyIiB5PSIxMiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjM2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmMmVjZGYiIHN0cm9rZS13aWR0aD0iNCIvPjxyZWN0IHg9IjI1IiB5PSIxOSIgd2lkdGg9IjI1IiBoZWlnaHQ9IjM2IiBmaWxsPSIjZmJmOGYwIiBzdHJva2U9IiMxNzE1MTIiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjUxIiBjeT0iMTIiIHI9IjciIGZpbGw9IiNkMjM4MWQiLz48L3N2Zz4=">
-<title>论文摘要对比工具 · 证据优先的编辑台</title>
+<title>论文摘要对比工具 · 先看证据，再读论文</title>
 <style>/*__CSS__*/</style>
 </head>
 <body>
@@ -16,54 +16,54 @@
 
 <header class="site-header">
   <div class="wrap">
-    <div class="folio">
-      <div class="folio-brand">
+    <div class="topbar">
+      <div class="brand" aria-label="Paper Comparator 论文对比工作台">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="9" y="10" width="26" height="38" fill="none" stroke="currentColor" stroke-width="4"/><rect x="23" y="17" width="27" height="38" fill="var(--surface)" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="13" r="7" fill="var(--accent)"/></svg></span>
-        <span class="brand-word"><b>Paper Comparator</b><small>论文摘要对比 · 证据优先</small></span>
+        <span class="brand-word"><b>Paper Comparator</b><small>A quiet desk for papers</small></span>
       </div>
-      <span class="folio-issue">VOL. 05 <i>/</i> 第二印次</span>
-      <span class="folio-note">LOCAL-FIRST <i>·</i> 本地优先</span>
+      <div class="topbar-meta"><span>Vol. 06</span><i></i><span>2026</span></div>
     </div>
+
     <div class="masthead">
       <div class="title-block">
-        <p class="eyebrow"><span>RESEARCH DESK</span> 研究编辑台</p>
-        <h1>论文摘要<span class="h1-sub">对比工具<em>.</em></span></h1>
-        <p class="standfirst">把两篇、三篇或五篇论文放到同一张桌上。<b>每一条结论，都能沿着句号找回原文。</b>没报告的就留白，付费墙就标明。</p>
-        <p class="masthead-note"><span>真实论文</span><span>摘要 + 开放全文</span><span>证据链</span><span>逐句翻译</span></p>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>论文对比工作台</p>
+        <h1>先看证据，<span>再读论文。</span></h1>
+        <p class="standfirst">把 2–5 篇真实论文放在同一张桌上。<b>每条结论都能回到原句</b>；没报告的就留白，付费墙就标明。</p>
+        <p class="masthead-note"><span>真实链接</span><span>开放获取全文</span><span>证据链</span><span>逐句对照</span></p>
       </div>
 
       <section class="intake" id="intake" aria-labelledby="intakeTitle">
         <div class="intake-head">
           <div>
-            <p class="intake-kicker">START HERE / 从这里开始</p>
-            <h2 id="intakeTitle">放进论文，开始对读</h2>
+            <h2 id="intakeTitle">添加论文</h2>
+            <p class="intake-sub">粘贴链接、上传 PDF，或手动补入摘要</p>
           </div>
           <span class="intake-limit">2–5 篇</span>
         </div>
         <div class="intake-tabs" role="tablist" aria-label="添加论文方式">
-          <button type="button" class="intake-tab" id="tabLinks" role="tab" aria-selected="true" aria-controls="panelLinks" data-tab="links"><span class="tab-no">01</span>粘贴链接</button>
-          <button type="button" class="intake-tab" id="tabPdf" role="tab" aria-selected="false" aria-controls="panelPdf" data-tab="pdf" tabindex="-1"><span class="tab-no">02</span>上传 PDF</button>
-          <button type="button" class="intake-tab" id="tabManual" role="tab" aria-selected="false" aria-controls="panelManual" data-tab="manual" tabindex="-1"><span class="tab-no">03</span>手动粘贴</button>
+          <button type="button" class="intake-tab" id="tabLinks" role="tab" aria-selected="true" aria-controls="panelLinks" data-tab="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.7 5.24"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07l1.41-1.41"/></svg>粘贴链接</button>
+          <button type="button" class="intake-tab" id="tabPdf" role="tab" aria-selected="false" aria-controls="panelPdf" data-tab="pdf" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>上传 PDF</button>
+          <button type="button" class="intake-tab" id="tabManual" role="tab" aria-selected="false" aria-controls="panelManual" data-tab="manual" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6V7H9zM9 12h6M9 16h4"/></svg>手动粘贴</button>
         </div>
 
         <div class="intake-panel" id="panelLinks" role="tabpanel" aria-labelledby="tabLinks">
-          <label class="field-label" for="linkInputs">论文链接 <span>每行一条，支持 DOI、arXiv、PubMed、出版社页面</span></label>
+          <label class="field-label" for="linkInputs">论文链接 <span>每行一条 · DOI / arXiv / PubMed / 出版社页面</span></label>
           <textarea id="linkInputs" class="link-input" rows="2" spellcheck="false" autocomplete="off" placeholder="https://arxiv.org/abs/1706.03762&#10;https://arxiv.org/abs/1810.04805"></textarea>
           <div class="link-foot">
             <span class="input-hint" id="linkHint" aria-live="polite">至少 2 条链接</span>
             <button type="button" class="text-btn" id="btnSampleLinks">填入示例链接</button>
           </div>
           <div class="intake-actions">
-            <button type="button" class="btn primary" id="btnLinkGo"><span class="btn-label">抓取并对比</span><span class="spinner" aria-hidden="true"></span></button>
-            <span class="privacy-line">只取标题、摘要与开放获取全文</span>
+            <button type="button" class="btn primary" id="btnLinkGo"><span class="btn-label">抓取并对比</span><span class="btn-arrow" aria-hidden="true">→</span><span class="spinner" aria-hidden="true"></span></button>
+            <span class="privacy-line">只读取标题、摘要与开放获取全文</span>
           </div>
         </div>
 
         <div class="intake-panel" id="panelPdf" role="tabpanel" aria-labelledby="tabPdf" hidden>
           <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple hidden>
           <label class="dropzone" id="pdfDrop" for="pdfInput" tabindex="0">
-            <span class="dropzone-mark" aria-hidden="true">PDF</span>
-            <span class="dropzone-copy"><b>把 PDF 拖到这里，或点击选择</b><small>本地解析标题、摘要和全文，作品不会上传；不做 OCR，扫描版会明确提示。</small></span>
+            <span class="dropzone-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5"/><path d="m9.5 14.5 2.5-2.5 2.5 2.5"/></svg></span>
+            <span class="dropzone-copy"><b>把 PDF 拖到这里，或点击选择</b><small>本地解析标题、摘要和全文，文件不会上传；不做 OCR，扫描版会明确提示。</small></span>
             <span class="dropzone-side">可多选</span>
           </label>
           <div class="intake-actions">
@@ -75,7 +75,7 @@
         <div class="intake-panel" id="panelManual" role="tabpanel" aria-labelledby="tabManual" hidden>
           <div class="manual-lead">
             <div>
-              <p class="manual-title">只有摘要、只有全文，或者抓取遇到付费墙？</p>
+              <p class="manual-title">只有摘要、只有全文，或遇到付费墙？</p>
               <p class="manual-copy">在编辑台里粘贴标题和摘要/全文，也可以补 DOI 或上传 PDF。没有原文依据的结论会被明确标成「无依据」。</p>
             </div>
             <button type="button" class="btn primary" id="btnOpenEditor">打开编辑台</button>
@@ -92,7 +92,7 @@
   <div class="toolbar noprint" role="region" aria-label="对比结果工具栏">
     <div class="toolbar-id"><span class="live-dot" aria-hidden="true"></span><span id="toolbarLabel">示例对照</span></div>
     <label class="search" for="searchInput">
-      <span class="search-icon" aria-hidden="true">⌕</span>
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="searchInput" type="search" placeholder="搜索摘要中的词…" autocomplete="off" spellcheck="false">
       <span class="search-count" id="searchCount"></span>
     </label>
@@ -114,50 +114,55 @@
   </div>
 
   <div class="result-strip">
-    <p class="result-kicker" id="resultKicker">ISSUE 05 / 对照样本</p>
-    <p class="result-summary" id="resultSummary"></p>
+    <div class="result-strip-main">
+      <p class="result-kicker" id="resultKicker">ISSUE 06 / 对照样本</p>
+      <p class="result-summary" id="resultSummary"></p>
+    </div>
+    <nav class="workspace-links" aria-label="跳转到对比区域">
+      <a href="#conclusionsSection">证据链</a>
+      <a href="#papersSection">原文</a>
+      <a href="#tableSection">对比表</a>
+      <a href="#termsSection">术语</a>
+    </nav>
   </div>
 
-  <section class="paper-section" aria-labelledby="papersTitle">
+  <section class="section evidence-section" id="conclusionsSection" aria-labelledby="conclusionsTitle">
+    <div class="section-head">
+      <span class="section-no">01</span>
+      <h2 class="section-title" id="conclusionsTitle">结论与证据链</h2>
+      <button type="button" class="btn small ghost noprint" id="btnAddConclusion">＋ 添加结论</button>
+      <p class="section-note" id="conclusionsNote">点选结论，逐句核对依据；点击句号编号打开论文页面。</p>
+    </div>
+    <div class="conclusions-layout" id="conclusionsLayout">
+      <div class="conclusion-list" id="conclusions"></div>
+      <aside class="evidence-pane" id="evidencePane" aria-label="证据链明细">
+        <div id="evidenceBody"></div>
+      </aside>
+    </div>
+    <div class="analysis-strip" id="analysisStrip"></div>
+  </section>
+
+  <section class="section paper-section" id="papersSection" aria-labelledby="papersTitle">
     <div class="section-head compact">
-      <span class="section-no">00</span>
+      <span class="section-no">02</span>
       <h2 class="section-title" id="papersTitle">原文与译文</h2>
       <p class="section-note" id="translationNote">点任意一句：高亮它，也高亮它的译文。机器翻译仅供辅助，以原文为准。</p>
     </div>
     <div class="paper-grid" id="papers"></div>
   </section>
 
-  <section class="section" id="conclusionsSection" aria-labelledby="conclusionsTitle">
+  <section class="section" id="tableSection" aria-labelledby="tableTitle">
     <div class="section-head">
-      <span class="section-no">01</span>
-      <h2 class="section-title" id="conclusionsTitle">结论与证据链</h2>
-      <div class="section-side">
-        <p class="section-note" id="conclusionsNote">点击结论，原文里支撑它的句子会亮起来；点句号编号，打开论文页面。</p>
-        <button type="button" class="btn small ghost noprint" id="btnAddConclusion">＋ 添加结论</button>
-      </div>
-    </div>
-    <div class="analysis-strip" id="analysisStrip"></div>
-    <div class="conclusions-layout" id="conclusionsLayout">
-      <div class="conclusion-list" id="conclusions"></div>
-      <aside class="evidence-pane" id="evidencePane" aria-label="证据链明细">
-        <p class="evidence-kicker">EVIDENCE CHAIN / 依据链</p>
-        <div id="evidenceBody"></div>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="tableTitle">
-    <div class="section-head">
-      <span class="section-no">02</span>
+      <span class="section-no">03</span>
       <h2 class="section-title" id="tableTitle">对比表</h2>
       <p class="section-note">只归纳摘要里写到的信息。未报告的指标留空并标注，不替论文补答案。</p>
     </div>
     <div class="table-wrap" id="tableWrap"><table id="compareTable"></table></div>
   </section>
 
-  <section class="section" aria-labelledby="termsTitle">
+  <section class="section" id="termsSection" aria-labelledby="termsTitle">
     <div class="section-head">
-      <span class="section-no">03</span>
+      <span class="section-no">04</span>
       <h2 class="section-title" id="termsTitle">术语表</h2>
       <p class="section-note">术语定义若来自自动规则，会明确标成「摘要语境」，不冒充词典释义。</p>
     </div>
@@ -168,19 +173,19 @@
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon-grid">
-      <div class="colophon-lead"><span class="colophon-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="9" y="10" width="26" height="38" fill="none" stroke="currentColor" stroke-width="4"/><rect x="23" y="17" width="27" height="38" fill="var(--paper)" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="13" r="7" fill="var(--accent)"/></svg></span><p>编辑原则</p></div>
+      <div class="colophon-lead"><span class="colophon-mark" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><rect x="9" y="10" width="26" height="38" fill="none" stroke="currentColor" stroke-width="4"/><rect x="23" y="17" width="27" height="38" fill="var(--bg)" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="13" r="7" fill="var(--accent)"/></svg></span><p>编辑原则</p></div>
       <div><h3>只写读得到的</h3><p>结论只引编号原句；摘要没报告的指标留白；没有开放获取全文，就明确标注仅摘要。</p></div>
-      <div><h3>来源摊开来看</h3><p>抓取依次核对 OpenAlex、Crossref、Europe PMC、Semantic Scholar；DOI / arXiv / PubMed / 出版社元数据各有明确失败原因。</p></div>
-      <div><h3>数据留在本机</h3><p>历史、主题、分享状态存于浏览器；PDF 不上传。翻译会把摘要句子发给翻译服务，AI 分析会发送给你填写的接口。</p></div>
+      <div><h3>来源摊开来看</h3><p>抓取依次核对 OpenAlex、Crossref、Europe PMC、Semantic Scholar；每条来源尝试都留下明确的成功或失败记录。</p></div>
+      <div><h3>数据留在本机</h3><p>历史、主题与分享状态存于浏览器；PDF 不上传。翻译句子会发送给翻译服务，AI 分析会发送给你填写的接口。</p></div>
     </div>
-    <div class="colophon-base"><span>Paper Abstract Comparator · v5.2</span><span id="footerStamp">证据优先 · 不编造 · 可复核</span></div>
+    <div class="colophon-base"><span>Paper Comparator · v6.0</span><span id="footerStamp">证据优先 · 不编造 · 可复核</span></div>
   </div>
 </footer>
 
 <dialog class="modal" id="editorDialog" aria-labelledby="editorTitle">
   <form method="dialog" class="modal-card" id="editorForm">
     <header class="modal-head">
-      <div><p class="modal-kicker">DESK / 编辑台</p><h2 id="editorTitle">编辑论文</h2><p>2–5 篇。摘要按句切分并自动编号；点「生成对比」后，每条结论都用这些编号作依据。</p></div>
+      <div><p class="modal-kicker">编辑台</p><h2 id="editorTitle">编辑论文</h2><p>2–5 篇。摘要按句切分并自动编号；点「生成对比」后，每条结论都用这些编号作依据。</p></div>
       <button type="button" class="modal-close" data-close="editorDialog" aria-label="关闭编辑台">×</button>
     </header>
     <div class="modal-body" id="editorBody">
@@ -203,7 +208,7 @@
 <dialog class="modal" id="settingsDialog" aria-labelledby="settingsTitle">
   <form method="dialog" class="modal-card">
     <header class="modal-head">
-      <div><p class="modal-kicker">APPENDIX A / 分析设置</p><h2 id="settingsTitle">用自己的 API Key 深读</h2><p>兼容 OpenAI Chat Completions 接口。不填 Key，仍可使用本地关键词对齐、免费翻译与手动结论。</p></div>
+      <div><p class="modal-kicker">分析设置</p><h2 id="settingsTitle">用自己的 API Key 深读</h2><p>兼容 OpenAI Chat Completions 接口。不填 Key，仍可使用本地关键词对齐、免费翻译与手动结论。</p></div>
       <button type="button" class="modal-close" data-close="settingsDialog" aria-label="关闭分析设置">×</button>
     </header>
     <div class="modal-body">
@@ -237,7 +242,7 @@
 <dialog class="modal" id="shareDialog" aria-labelledby="shareTitle">
   <form method="dialog" class="modal-card">
     <header class="modal-head">
-      <div><p class="modal-kicker">SHARE / 分享这一期</p><h2 id="shareTitle">把对比结果带走</h2><p>链接里只写入摘要、译文、结论、术语和对比表；不写入 API Key、历史或上传的全文。</p></div>
+      <div><p class="modal-kicker">分享这一期</p><h2 id="shareTitle">把对比结果带走</h2><p>链接里只写入摘要、译文、结论、术语和对比表；不写入 API Key、历史或上传的全文。</p></div>
       <button type="button" class="modal-close" data-close="shareDialog" aria-label="关闭分享">×</button>
     </header>
     <div class="modal-body">
@@ -253,7 +258,7 @@
 <dialog class="modal" id="historyDialog" aria-labelledby="historyTitle">
   <form method="dialog" class="modal-card">
     <header class="modal-head">
-      <div><p class="modal-kicker">ARCHIVE / 本地档案</p><h2 id="historyTitle">历史记录</h2><p>保存在这个浏览器里，最多 20 条；只保留对比结果，不保留全文、Key 与设置。</p></div>
+      <div><p class="modal-kicker">本地档案</p><h2 id="historyTitle">历史记录</h2><p>保存在这个浏览器里，最多 20 条；只保留对比结果，不保留全文、Key 与设置。</p></div>
       <button type="button" class="modal-close" data-close="historyDialog" aria-label="关闭历史记录">×</button>
     </header>
     <div class="modal-body" id="historyBody"></div>
@@ -263,7 +268,7 @@
 <dialog class="modal" id="conclusionDialog" aria-labelledby="conclusionTitle">
   <form method="dialog" class="modal-card">
     <header class="modal-head">
-      <div><p class="modal-kicker">MANUAL / 手工批注</p><h2 id="conclusionTitle">添加一条结论</h2><p>只有绑定了原句，才能标成强/弱支撑。不选原句，会自动标成无依据。</p></div>
+      <div><p class="modal-kicker">手工批注</p><h2 id="conclusionTitle">添加一条结论</h2><p>只有绑定了原句，才能标成强/弱支撑。不选原句，会自动标成无依据。</p></div>
       <button type="button" class="modal-close" data-close="conclusionDialog" aria-label="关闭新增结论">×</button>
     </header>
     <div class="modal-body">

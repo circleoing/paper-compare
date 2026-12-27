@@ -127,7 +127,7 @@ function renderPapers() {
 }
 function renderToolbar() {
   $("#toolbarLabel").textContent = S.mode === "example" ? "示例对照" : "本次对照";
-  $("#resultKicker").textContent = S.mode === "example" ? "ISSUE 05 / 对照样本" : "CUSTOM ISSUE / 本次对照";
+  $("#resultKicker").textContent = S.mode === "example" ? "ISSUE 06 / 对照样本" : "CURRENT / 本次对照";
   const strong = S.conclusions.filter(c => scoreConclusion(c).level === "strong").length;
   const weak = S.conclusions.filter(c => scoreConclusion(c).level === "weak").length;
   const none = S.conclusions.filter(c => scoreConclusion(c).level === "none").length;
@@ -139,7 +139,7 @@ function renderToolbar() {
     ? "点任意一句：高亮它，也高亮它的译文。示例译文经人工校对；实际机器译文仅供辅助，以原文为准。"
     : "点任意一句：高亮它，也高亮它的译文。译文由自动翻译或 AI 生成，仅供辅助阅读，以原文为准。";
   $("#footerStamp").textContent = S.mode === "example" ? "证据优先 · 不编造 · 可复核" : "抓取记录已保留 · 无依据不补写";
-  document.title = S.mode === "example" ? "论文摘要对比工具 · 证据优先的编辑台" : `论文对比：${S.papers.map(p => shortTitle(p.title, 32)).join(" × ")} · 论文摘要对比工具`;
+  document.title = S.mode === "example" ? "论文摘要对比工具 · 先看证据，再读论文" : `论文对比：${S.papers.map(p => shortTitle(p.title, 32)).join(" × ")} · 论文摘要对比工具`;
 }
 function renderAnalysisStrip() {
   const strong = S.conclusions.filter(c => scoreConclusion(c).level === "strong").length;
@@ -175,27 +175,27 @@ function renderConclusions() {
 function renderEvidence() {
   const pane = $("#evidenceBody");
   const c = S.conclusions[S.active];
-  if (!c) { pane.innerHTML = `<p class="evidence-empty">选择左侧任意结论，查看逐句依据链。</p>`; return; }
+  if (!c) { pane.innerHTML = `<p class="evidence-kicker">EVIDENCE CHAIN / 依据链</p><p class="evidence-empty">选择任意结论，查看它的逐句依据链。</p>`; return; }
   const sc = scoreConclusion(c);
-  const head = `<div class="evidence-case"><span class="evidence-kicker">CASE ${String(S.active + 1).padStart(2, "0")}</span><span class="badge b-${sc.level}">${LEVEL[sc.level]}</span><span class="score">可信度 <b>${sc.score}</b>/100</span></div>`;
+  const head = `<div class="evidence-meta"><span class="evidence-kicker">EVIDENCE / 依据链</span><span class="evidence-index">${String(S.active + 1).padStart(2, "0")}</span><span class="badge b-${sc.level}">${LEVEL[sc.level]}</span><span class="score">可信度 <b>${sc.score}</b>/100</span></div><p class="evidence-quote">${esc(c.text)}</p>`;
   if (!sc.refs.length) {
-    pane.innerHTML = `${head}<p class="evidence-lead">这条结论没有绑定任何现有原句，因此可信度记为 0。</p><div class="evidence-none"><strong>无原文依据</strong>此结论仅作为待核查假设保留，不应当成论文结论引用。请为它添加原句，或删除它。</div>`;
+    pane.innerHTML = `${head}<div class="evidence-none"><strong>无原文依据</strong>这条结论只作为待核查假设保留，可信度记为 0。请为它绑定原句，或删除它。</div>`;
     return;
   }
   const items = sc.refs.map(ref => {
     const p = paperOf(ref), s = sentenceOf(ref); if (!s) return "";
-    return `<li class="chain-item"><div class="chain-head">${refChip(ref)}<span class="chain-paper">${esc(shortTitle(p.title, 48))}</span></div>
+    return `<li class="chain-item"><div class="chain-head">${refChip(ref)}<span class="chain-paper" title="${esc(p.title)}">论文 ${ref[0]} · 摘要原句</span></div>
       <p class="chain-text">${esc(s.text)}</p>${s.zh && S.showTranslation ? `<p class="chain-zh">${esc(s.zh)}</p>` : ""}</li>`;
   }).join("");
   const papers = new Set(sc.refs.map(r => r[0])).size;
-  pane.innerHTML = `${head}<p class="evidence-lead">下面每一句都是当前摘要中的真实原句。点击句号编号打开论文页面；点击左侧结论正文，可在上方原文中定位并高亮全部依据。</p>
-    <ol class="evidence-chain">${items}</ol><div class="evidence-summary"><span><b>${sc.refs.length}</b> 句依据</span><span>来自 <b>${papers}</b> 篇论文</span><span>评分只表示证据强度，不是科学真实性概率</span></div>`;
+  pane.innerHTML = `${head}<ol class="evidence-chain">${items}</ol><div class="evidence-summary"><span><b>${sc.refs.length}</b> 句依据</span><span><b>${papers}</b> 篇论文</span><span>评分为证据强度，不代表真实性</span></div>`;
 }
 function renderTable() {
   const table = $("#compareTable");
   if (!S.table.length) { table.innerHTML = `<tbody><tr><td>暂无对比表。</td></tr></tbody>`; return; }
-  const rows = S.table.map(row => `<tr>${row.map((cell, ci) => ci === 0 ? `<th scope="row">${esc(cell)}</th>` : `<td class="${/未报告|未发现|未识别|未提供/.test(String(cell)) ? "missing" : ""}">${esc(cell)}</td>`).join("")}</tr>`).join("");
-  table.innerHTML = `<thead><tr><th scope="col">维度</th>${S.papers.map((p, i) => `<th scope="col">论文 ${L[i]}<small>${esc(shortTitle(p.title, 44))}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
+  const missing = /未报告|未发现|未识别|未提供/;
+  const rows = S.table.map(row => `<tr>${row.map((cell, ci) => ci === 0 ? `<th scope="row">${esc(cell)}</th>` : `<td>${missing.test(String(cell)) ? `<span class="missing-tag">${esc(cell)}</span>` : esc(cell)}</td>`).join("")}</tr>`).join("");
+  table.innerHTML = `<thead><tr><th scope="col">维度</th>${S.papers.map((p, i) => `<th scope="col">论文 ${L[i]}<small>${esc(p.title)}</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody>`;
   table.style.minWidth = `${190 + Math.max(1, S.papers.length) * 190}px`;
 }
 function termRefsHtml(raw) {
@@ -216,14 +216,14 @@ function renderAll() {
   applySearch(false);
   if (S.query) $("#searchInput").value = S.query;
 }
-function selectConclusion(index, opts = {}) {
+function selectConclusion(index) {
   if (!S.conclusions[index]) return;
   S.active = index; S.focusedRef = "";
   $$("#conclusions .citem").forEach((el, i) => { const on = i === index; el.classList.toggle("active", on); const btn = $(".citem-main", el); if (btn) btn.setAttribute("aria-pressed", String(on)); });
   renderEvidence(); updateSentenceHighlights();
-  if (opts.scroll !== false) {
-    const first = activeRefs()[0]; const el = first ? $(`#papers .sentence[data-ref="${first}"]`) : null;
-    el?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+  if (innerWidth <= 900) {
+    const pane = $("#evidencePane");
+    scrollTo({ top: Math.max(0, pane.getBoundingClientRect().top + scrollY - (innerWidth < 640 ? 112 : 78)), behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 }
 function selectTerm(index) {
@@ -268,4 +268,3 @@ function applySearch(count = true) {
   if (count) $("#searchCount").textContent = q ? `${hits} 处` : "";
 }
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-

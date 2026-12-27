@@ -42,6 +42,11 @@ async function main() {
     assert.ok((await page.evaluate(`document.querySelector('.sent-zh').innerText`)).length > 8);
     assert.ok((await page.evaluate(`document.querySelectorAll('.citem').length`)) >= 8);
     pass("初始示例：2 篇、14 句、双语和结论均已渲染");
+    const hierarchy = await page.evaluate(`(()=>{const e=document.querySelector('#conclusionsSection'),p=document.querySelector('#papersSection'),pane=document.querySelector('#evidencePane');return {before:!!(e.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING),sectionTop:Math.round(e.getBoundingClientRect().top),paneTop:Math.round(pane.getBoundingClientRect().top),h:innerHeight};})()`);
+    assert.equal(hierarchy.before, true, "证据链应位于原文之前");
+    assert.ok(hierarchy.sectionTop < hierarchy.h - 100, `证据链标题未进入首屏（top=${hierarchy.sectionTop}, viewport=${hierarchy.h}）`);
+    assert.ok(hierarchy.paneTop < hierarchy.h, `证据链面板未进入首屏（top=${hierarchy.paneTop}, viewport=${hierarchy.h}）`);
+    pass("证据链优先：位于原文之前，标题与证据面板均在 1440×1000 首屏可见");
 
     await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await page.goto(appUrl, 500);
