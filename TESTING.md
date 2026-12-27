@@ -107,7 +107,7 @@ v7.1 的设计系统与实测值见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.m
 - 分享 / 历史 / 打印 / 深色 / 移动端菜单均通过 E2E；打印关闭背景图形输出有效 PDF（E2E 场景约 240 KB；示例首屏独立打印为 5 页、约 430 KB，证据链在原文前）。
 - 文档截图由 `npm run docs:screenshots` 生成（7 张）：`desktop.png`、`evidence.png`、`jump.png`（桌面点击结论后的原文落点 + 上下文条 + 虚线证据线）、`mobile.png`、`mobile-jump.png`（手机端证据线）、`mobile-toolbar.png`、`dark.png`。
 - 证据线专项巡检：1440→1100→768→390 重排后节点与句子偏差 ≤0.4px；滚动 +120px 后仍对齐；CDP page scale 1.25 下对齐；深色主题下由 CSS 变量更新；无未捕获异常。
-- GitHub Pages 与在线证据线的复核结果在 v7.1 推送后补写于此。
+- GitHub Pages 已更新到 **v7.1**（含 `Paper Comparator v7.1`、`evidenceThread`、`thread-node`）。真实在线版验证：点击结论后 A9 节点 (158, 210) 与依据句中心对齐（dx/dy=0）；滚动 +40px 后节点与句子同步到 y=170；切到 B2 后节点 (742, 175) 对齐、A9 保留淡虚线；视口改到 1100px 后 B2 节点 (572, 189) 仍对齐；390px 下 A9 节点 (28, 314) 对齐、`sw=iw=390`；活动线计算样式 `stroke-dasharray: 7px, 4px`、覆盖层 `pointer-events:none`；网页分享链接恢复 2 篇 / 10 条结论；0 个未捕获异常。
 
 ## 已知测试边界
 

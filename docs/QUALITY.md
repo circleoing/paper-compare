@@ -151,7 +151,7 @@
 - 硬规则审计：计算样式无纯黑/纯白背景、无 `box-shadow`、无渐变、hover 块无 transform/scale、控件 36/40、菜单 36、移动按钮 40、入稿 Tab 44；`aria-label`/`aria-current`；详见 `TESTING.md`。
 - 截图 7 张由 `npm run docs:screenshots` 生成；`jump.png` 展示桌面点击结论后的原文落点 + 上下文条 + 虚线证据线；`mobile-jump.png` 展示手机端等效证据线。
 - 打印：关闭背景图形输出有效 PDF（E2E 场景约 240 KB；示例首屏独立打印为 5 页、约 430 KB；证据链排在原文前）。
-- GitHub Pages 的 v7.1 部署、在线证据线/分享复核结果在推送后补写于此。
+- 已推送 GitHub，Pages 上线 **v7.1**；真实在线版验证：A9 节点 (158,210) 与依据句中心对齐（dx/dy=0）；滚动 +40px 后节点与句子同步到 y=170；切到 B2 后节点 (742,175) 对齐、A9 保持淡虚线；1100px 视口下 B2 节点 (572,189) 仍对齐；390px 下 A9 节点 (28,314) 对齐且无横向溢出；活动线 `stroke-dasharray: 7px, 4px`、覆盖层 `pointer-events:none`；分享链接恢复 2 篇、10 条结论，0 个未捕获异常。
 
 ## 评分历史（如实保留，不抹掉虚高记录）
 
