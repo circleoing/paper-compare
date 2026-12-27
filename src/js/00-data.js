@@ -6,6 +6,16 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const L = "ABCDE";
 const LEVEL = { strong: "强支撑", weak: "弱支撑", none: "无依据" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* One monochrome line-icon set. 24px grid, 1.75 stroke, currentColor. No emoji, no symbol fonts. */
+const ICON_PATHS = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  alert: '<path d="M12 4 3 20h18L12 4Z"/><path d="M12 10v5"/><circle cx="12" cy="17.2" r=".5" fill="currentColor" stroke="none"/>',
+  external: '<path d="M14 5h5v5"/><path d="M19 5 10 14"/><path d="M9 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2"/>'
+};
+const icon = (name, cls = "") => `<svg class="ico${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ""}</svg>`;
 const uid = (() => { let n = 0; return p => `${p}-${++n}-${Date.now().toString(36)}`; })();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
@@ -49,9 +59,9 @@ const EXAMPLE = {
   papers: [
     {
       id: "ex-af", title: "Highly accurate protein structure prediction with AlphaFold",
-      meta: "Jumper et al. · Nature 2021 · 596:583–589 · DOI 10.1038/s41586-021-03819-2",
+    meta: "Jumper et al.，Nature 2021，596:583–589，DOI 10.1038/s41586-021-03819-2",
       oneline: "用深度学习结合进化比对信息，让蛋白质三维结构预测在多数情况下接近实验精度。",
-      onelineSource: "curated", sources: [{ name: "示例数据（人工校对）", ok: true, detail: "Nature 2021 · AlphaFold" }],
+    onelineSource: "curated", sources: [{ name: "示例数据（人工校对）", ok: true, detail: "Nature 2021，AlphaFold" }],
       url: "https://doi.org/10.1038/s41586-021-03819-2",
       links: { doi: "10.1038/s41586-021-03819-2", pmcid: "PMC8371605", url: "https://doi.org/10.1038/s41586-021-03819-2" },
       translation: { status: "done", engine: "curated" },
@@ -70,9 +80,9 @@ const EXAMPLE = {
     },
     {
       id: "ex-esm", title: "Evolutionary-scale prediction of atomic-level protein structure with a language model",
-      meta: "Lin et al. · Science 2023 · 379:1123–1130 · DOI 10.1126/science.ade2574",
+    meta: "Lin et al.，Science 2023，379:1123–1130，DOI 10.1126/science.ade2574",
       oneline: "把蛋白质序列当作语言来学，模型放大到 150 亿参数后，不用多序列比对也能直接从单条序列预测结构。",
-      onelineSource: "curated", sources: [{ name: "示例数据（人工校对）", ok: true, detail: "Science 2023 · ESMFold" }],
+    onelineSource: "curated", sources: [{ name: "示例数据（人工校对）", ok: true, detail: "Science 2023，ESMFold" }],
       url: "https://doi.org/10.1126/science.ade2574",
       links: { doi: "10.1126/science.ade2574", isOa: true, pdfUrls: ["https://www.biorxiv.org/content/biorxiv/early/2022/10/31/2022.07.20.500902.full.pdf"], url: "https://doi.org/10.1126/science.ade2574" },
       translation: { status: "done", engine: "curated" },
@@ -109,7 +119,7 @@ const EXAMPLE = {
     { term: "高置信度预测", def: "模型对自身预测较有把握的结果，图谱中超过 2.25 亿条（B5）。", note: "示例术语卡", refs: "B5" }
   ],
   table: [
-    ["期刊 / 年份", "Nature · 2021", "Science · 2023"],
+    ["期刊 / 年份", "Nature，2021", "Science，2023"],
     ["核心方法", "深度学习 + 物理/生物知识 + 多序列比对", "蛋白质大语言模型（150 亿参数）直接推断"],
     ["输入", "氨基酸序列 + 多序列比对信息", "一级（单条）序列"],
     ["精度表述", "原子级精度，多数情况媲美实验结构", "原子级结构 / 原子分辨率图景"],
@@ -121,5 +131,3 @@ const EXAMPLE = {
   analysisMode: "curated",
   analysisNote: "示例数据集：结论、术语与译文为演示用人工校对内容，不是抓取或 AI 实时输出。"
 };
-
-

@@ -1,7 +1,8 @@
 /* ───────────────────────── 6. events & boot ───────────────────────── */
 function setTheme(dark, persist = true) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const btn = $("#btnTheme"); if (btn) { btn.textContent = dark ? "切到浅色主题" : "切到深色主题"; btn.setAttribute("aria-pressed", String(dark)); }
+  const btn = $("#btnTheme");
+  if (btn) { const label = btn.querySelector("[data-theme-label]"); if (label) label.textContent = dark ? "切到浅色主题" : "切到深色主题"; else btn.textContent = dark ? "切到浅色主题" : "切到深色主题"; btn.setAttribute("aria-pressed", String(dark)); }
   if (persist) store.set("pct-theme", dark ? "dark" : "light");
 }
 function closeToolMenu() { const menu = $("#toolMenu"); if (menu) menu.open = false; }
@@ -23,7 +24,7 @@ function updateLinkHint() {
   if (lines.length < 2) return set("还需至少 1 条链接才能对比。");
   const counts = {};
   parsed.forEach(x => { const k = typeLabel(x.ident.type); counts[k] = (counts[k] || 0) + 1; });
-  set(`已识别 ${lines.length} 条：${Object.entries(counts).map(([k, n]) => `${k} × ${n}`).join(" · ")}`, "ok");
+  set(`已识别 ${lines.length} 条：${Object.entries(counts).map(([k, n]) => `${k} × ${n}`).join("，")}`, "ok");
 }
 function handleJobAction(action) {
   if (action === "build-valid") buildFromJob();
@@ -130,9 +131,15 @@ function bindResultInteractions() {
   });
   $("#conclusions").addEventListener("click", e => {
     if (e.target.closest(".ref-chip")) return;
-    const act = e.target.closest("[data-activate]"); if (act) selectConclusion(Number(act.dataset.activate));
+    const item = e.target.closest(".citem"); if (item) selectConclusion(Number(item.dataset.i));
     else if (e.target.closest("[data-open-add]")) openConclusionDialog();
     else if (e.target.closest("[data-open-settings]")) openSettings();
+  });
+  $("#paperContext").addEventListener("click", e => {
+    const btn = e.target.closest("[data-context-ref]"); if (!btn) return;
+    S.focusedRef = btn.dataset.contextRef;
+    updateSentenceHighlights();
+    scrollToSentence(S.focusedRef);
   });
   $("#glossary").addEventListener("click", e => {
     if (e.target.closest(".ref-chip")) return;

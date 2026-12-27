@@ -14,6 +14,15 @@ const online = process.argv.includes("--online");
 const mode = online ? "online" : "offline";
 let step = 0;
 const pass = label => console.log(`  ✓ ${String(++step).padStart(2, "0")} ${label}`);
+const waitScrollSettle = async pg => {
+  let last = null;
+  for (let i = 0; i < 50; i++) {
+    const y = await pg.evaluate(`Math.round(scrollY)`);
+    if (y === last) return;
+    last = y;
+    await pg.sleep(100);
+  }
+};
 
 async function main() {
   assert.ok(fs.existsSync(path.join(root, "index.html")), "index.html 不存在，请先运行 npm run build");
@@ -60,7 +69,7 @@ async function main() {
     if (online) {
       await page.goto(appUrl, 500);
       await page.evaluate(`(()=>{const el=document.querySelector('#linkInputs'); el.value='https://arxiv.org/abs/1706.03762\\nhttps://arxiv.org/abs/1810.04805'; el.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#btnLinkGo').click();})()`);
-      await waitFor(page, `!document.querySelector('#btnLinkGo').disabled && document.querySelectorAll('.paper-card').length===2 && document.querySelector('#toolbarLabel').innerText==='本次对照' && [...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('译文 · 自动')) && [...document.querySelectorAll('.fulltext .badge')].every(x=>x.textContent==='开放获取全文')`, 95000, "真实 arXiv 抓取、自动翻译、开放全文全部完成");
+      await waitFor(page, `!document.querySelector('#btnLinkGo').disabled && document.querySelectorAll('.paper-card').length===2 && document.querySelector('#toolbarLabel').innerText==='本次对照' && [...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('自动译文')) && [...document.querySelectorAll('.fulltext .badge')].every(x=>x.textContent==='开放获取全文')`, 95000, "真实 arXiv 抓取、自动翻译、开放全文全部完成");
       const titles = await page.evaluate(`[...document.querySelectorAll('.paper-title')].map(x=>x.innerText)`);
       assert.deepEqual(titles, ["Attention Is All You Need", "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"]);
       assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('.paper-card')].map(c=>c.querySelectorAll('.sentence').length)`), [7, 5]);
@@ -75,10 +84,12 @@ async function main() {
       pass("arXiv HTML 全文展开：正文段落已逐段渲染");
       await page.evaluate(`document.querySelector('#conclusionsSection').scrollIntoView({block:'start'})`);
       await page.evaluate(`document.querySelectorAll('[data-activate]')[0].click()`);
-      await page.sleep(1100);
+      await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=0 && r.top<innerHeight-80;})()`, 6000, "点击结论后未滚动到原文依据句");
       assert.ok((await page.evaluate(`document.querySelectorAll('.sentence.is-evidence').length`)) >= 2);
       assert.ok((await page.evaluate(`document.querySelectorAll('.chain-item').length`)) >= 2);
-      pass("结论 → 证据链：点击结论后原文句高亮，依据链面板同步");
+      pass("结论 → 原文：点击结论直达首个依据句并聚焦，原文句高亮，依据链面板同步");
+      await waitScrollSettle(page);
+      await page.sleep(150);
       await page.evaluate(`document.querySelector('.citem .ref-chip').dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))`);
       await page.sleep(200);
       assert.equal(await page.evaluate(`document.querySelector('#citePopover').hidden`), false);
@@ -90,7 +101,7 @@ async function main() {
       await page.send("Network.setBlockedURLs", { urls: ["*translate.googleapis.com*"] });
       await page.evaluate(`localStorage.removeItem('pct-tr-cache-v51')`);
       await page.evaluate(`(()=>{scrollTo(0,0);const el=document.querySelector('#linkInputs'); el.value='https://arxiv.org/abs/1706.03762\\nhttps://arxiv.org/abs/1810.04805'; el.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#btnLinkGo').click();})()`);
-      await waitFor(page, `!document.querySelector('#btnLinkGo').disabled && document.querySelectorAll('.paper-card').length===2 && [...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('译文 · 自动')) && document.querySelectorAll('.sent-zh.pending').length===0`, 75000, "主翻译端点被阻断时，备用翻译端点完成逐句翻译");
+      await waitFor(page, `!document.querySelector('#btnLinkGo').disabled && document.querySelectorAll('.paper-card').length===2 && [...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('自动译文')) && document.querySelectorAll('.sent-zh.pending').length===0`, 75000, "主翻译端点被阻断时，备用翻译端点完成逐句翻译");
       const fallbackZh = await page.evaluate(`document.querySelector('.sent-zh').innerText.trim()`);
       assert.match(fallbackZh, /[\u4e00-\u9fff]/, "备用翻译端点没有返回中文");
       assert.equal(/en$/i.test(fallbackZh), false, "备用翻译端点把源语言标记混进了译文");
@@ -155,9 +166,28 @@ async function main() {
 
     await page.evaluate(`document.querySelector('#conclusionsSection').scrollIntoView({block:'start'})`);
     await page.evaluate(`document.querySelectorAll('[data-activate]')[0].click()`);
-    await page.sleep(800);
+    await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=0 && r.top<innerHeight-80;})()`, 6000, "点击结论后未滚动到原文依据句");
+    const jump = await page.evaluate(`(()=>{const el=document.querySelector('#papers .sentence.is-focus');const r=el.getBoundingClientRect();return {ref:el.dataset.ref,top:Math.round(r.top),h:innerHeight,focus:document.activeElement===el};})()`);
+    assert.ok(jump.top >= 0 && jump.top < jump.h - 80, `依据句未进入视口（top=${jump.top}, viewport=${jump.h}）`);
+    assert.equal(jump.focus, true, "点击结论后应把焦点放到首个依据句");
+    await waitScrollSettle(page);
+    await page.sleep(150);
     assert.ok((await page.evaluate(`document.querySelectorAll('.sentence.is-evidence').length`)) >= 1);
     assert.ok((await page.evaluate(`document.querySelectorAll('.chain-item').length`)) >= 1);
+    // The sticky context bar keeps the active conclusion and its reference switches visible in the original.
+    const ctx = await page.evaluate(`({hidden:document.querySelector('#paperContext').hidden,refs:[...document.querySelectorAll('.context-ref')].map(x=>x.innerText),text:document.querySelector('#paperContextText').innerText,current:document.querySelector('.context-ref.is-current')?.innerText||'',idx:document.querySelector('#paperContextIndex').innerText})`);
+    assert.equal(ctx.hidden, false, "原文区应显示当前结论上下文条");
+    assert.ok(ctx.refs.length >= 2, "上下文条应列出当前结论的全部依据句");
+    assert.equal(ctx.text, await page.evaluate(`document.querySelector('.citem.active .citem-text').innerText`));
+    assert.match(ctx.idx, /^01 \/ /);
+    assert.equal(ctx.current, jump.ref, "当前依据句应在上下文条中高亮");
+    await page.evaluate(`document.querySelectorAll('.context-ref')[1].click()`);
+    await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el||el.dataset.ref==='${jump.ref}')return false;const r=el.getBoundingClientRect();return r.top>=94&&r.top<innerHeight-80;})()`, 6000, "点击上下文条的依据句编号后未定位到该原句");
+    assert.equal(await page.evaluate(`document.querySelector('.context-ref.is-current')?.innerText`), ctx.refs[1], "切换依据后上下文条应更新当前句");
+    await waitScrollSettle(page);
+    await page.evaluate(`document.querySelector('.paper-context-back').click()`);
+    await waitFor(page, `(()=>{const r=document.querySelector('#conclusionsSection').getBoundingClientRect();return r.top>=0&&r.top<innerHeight-240;})()`, 6000, "“回到证据链”未返回证据链区块");
+    await waitScrollSettle(page);
     await page.evaluate(`document.querySelector('.citem .ref-chip').dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))`);
     await page.sleep(160);
     assert.equal(await page.evaluate(`document.querySelector('#citePopover').hidden`), false);
@@ -173,7 +203,18 @@ async function main() {
     await page.sleep(250);
     assert.match(await page.evaluate(`document.querySelector('.citem:last-child .badge').innerText`), /无依据/);
     assert.match(await page.evaluate(`document.querySelector('#evidenceBody').innerText`), /无原文依据/);
-    pass("证据链、引用悬停、手动批注：无依据结论明确标红且评分 0");
+    // Same direct-link contract on a phone viewport: tap a conclusion, land on its first source sentence.
+    await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await page.sleep(200);
+    await page.evaluate(`document.documentElement.style.scrollBehavior='auto'; scrollTo(0, document.querySelector('#conclusionsSection').getBoundingClientRect().top + scrollY - 112)`);
+    await page.evaluate(`document.querySelectorAll('[data-activate]')[0].click()`);
+    await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=94 && r.top<innerHeight-80;})()`, 6000, "移动端点击结论后未滚动到原文依据句");
+    const mobileJump = await page.evaluate(`(()=>{const el=document.querySelector('#papers .sentence.is-focus');const r=el.getBoundingClientRect();return {ref:el.dataset.ref,top:Math.round(r.top),h:innerHeight,focus:document.activeElement===el};})()`);
+    assert.ok(mobileJump.top >= 94 && mobileJump.top < mobileJump.h - 80, `移动端依据句未进入视口（top=${mobileJump.top}, viewport=${mobileJump.h}）`);
+    assert.equal(mobileJump.focus, true, "移动端点击结论后应把焦点放到首个依据句");
+    await page.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await page.sleep(200);
+    pass(`证据链直达原文（位置 ${jump.ref}、上下文条可切换依据并回到证据链；390px 同样生效）、引用悬停、手动批注：无依据结论明确标红且评分 0`);
 
     await page.evaluate(`(()=>{const el=document.querySelector('#searchInput'); el.value='attention'; el.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     assert.ok((await page.evaluate(`document.querySelectorAll('#papers mark.search-hit').length`)) >= 1);
@@ -202,12 +243,12 @@ async function main() {
     await waitFor(page, `!document.querySelector('#settingsDialog').open`, 20000, "mock AI 翻译完成");
     await page.sleep(350);
     assert.ok((await page.evaluate(`[...document.querySelectorAll('.sent-zh')].every(x=>x.innerText.startsWith('AI译文：'))`)));
-    assert.ok((await page.evaluate(`[...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('译文 · AI'))`)));
+    assert.ok((await page.evaluate(`[...document.querySelectorAll('.paper-badges')].every(x=>x.innerText.includes('AI 译文'))`)));
     pass("AI 翻译：逐句译文、AI 标记和句子数量全部对齐");
 
     await page.evaluate(`document.querySelector('#btnShare').click()`);
     await waitFor(page, `document.querySelector('#shareUrl').value.length>20`, 15000, "生成分享链接");
-    assert.match(await page.evaluate(`document.querySelector('#shareNotice').innerText`), /网页模式 · 可跨电脑打开/);
+    assert.match(await page.evaluate(`document.querySelector('#shareNotice').innerText`), /网页模式：可跨电脑打开/);
     assert.match(await page.evaluate(`document.querySelector('#btnCopyShare').innerText`), /^复制链接$/);
     const share = await page.evaluate(`(async()=>{
       const payload = location.hash.slice(3), kind = payload.slice(0, payload.indexOf('.')), data = payload.slice(payload.indexOf('.') + 1);

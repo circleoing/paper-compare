@@ -14,16 +14,30 @@ No npm runtime packages are bundled. External academic APIs, Google Translate, J
 
 ## Design references
 
-The v6.0 interface was informed by publicly documented product and editorial design principles; no third-party page templates, images, code or proprietary fonts were copied. The page ships no web fonts and loads no assets from these sites.
+The v7.0 interface was reworked after reading publicly documented de-AI design rules, component conventions and product layout principles. No third-party page templates, images, code, icon files or fonts were copied; the page ships no web fonts and loads no assets from these sites. The complete mapping from rules to tokens is in `docs/DESIGN-SYSTEM.md`.
+
+De-AI and interface-craft references:
+
+- Hallmark (anti-AI-slop design skill): https://github.com/Nutlope/hallmark — gates: https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/gates.md
+- Taste Skill 2.6: https://github.com/Leonxlnx/taste-skill
+- Jakub's Skills (better-ui, better-typography, better-colors, better-motion): https://github.com/jakubkrehel/skills
+- UI/UX Pro Max: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+
+Component and design-system references:
+
+- shadcn/ui: https://ui.shadcn.com/docs/theming
+- 21st.dev quality guidelines: https://help.21st.dev/publishing/quality-guidelines
+- v0 Design Systems: https://v0.app/docs/design-systems-2
+- Vercel Web Interface Guidelines: https://github.com/vercel-labs/web-interface-guidelines
+- Geist: https://vercel.com/geist/introduction
+
+Product layout references:
 
 - Linear — A calmer interface for a product in motion: https://linear.app/now/behind-the-latest-design-refresh
 - Notion: https://www.notion.com/
 - Readwise Reader: https://readwise.io/read
-- Stripe Press: https://press.stripe.com/
-- Radix Themes: https://www.radix-ui.com/themes
-- Vercel Geist: https://vercel.com/geist/introduction
 
-The earlier “editorial print” references used by v5.1–v5.2 (La Libre, Mediapart, FrameWorks, Arc, Amsterdam Canals) are superseded by the v6.0 redesign and remain documented in git history.
+The earlier “editorial print” references used by v5.1–v5.2 (La Libre, Mediapart, FrameWorks, Arc, Amsterdam Canals) and the v6.0 references (Stripe Press, Radix Themes) are superseded by the v7.0 redesign and remain documented in git history. The 24×24 line icons in `src/template.html` and `src/js/*.js` are drawn for this project; no icon-library files are bundled.
 
 ## Project license
 

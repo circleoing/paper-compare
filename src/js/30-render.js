@@ -15,9 +15,9 @@ function refsHtml(refs) { return refs.map(r => refChip(r)).join(""); }
 function translationPhase(p) {
   const st = p.translation?.status || "idle", engine = p.translation?.engine || "";
   if (st === "loading") return `<span class="translation-state"><span class="status-spinner spinner" aria-hidden="true"></span>译文生成中</span>`;
-  if (st === "error") return `<button type="button" class="translation-state error translation-retry" data-retry-translate="${esc(p.id)}" title="${esc(p.translation?.message || "")}">翻译失败 · 重试</button>`;
-  if (st === "partial") return `<button type="button" class="translation-state error translation-retry" data-retry-translate="${esc(p.id)}" title="${esc(p.translation?.message || "")}">部分译文 · 重试</button>`;
-  if (st === "done") return `<span class="translation-state">译文 · ${engine === "ai" ? "AI" : engine === "curated" ? "示例" : "自动"}</span>`;
+  if (st === "error") return `<button type="button" class="translation-state error translation-retry" data-retry-translate="${esc(p.id)}" title="${esc(p.translation?.message || "")}">翻译失败，重试</button>`;
+  if (st === "partial") return `<button type="button" class="translation-state error translation-retry" data-retry-translate="${esc(p.id)}" title="${esc(p.translation?.message || "")}">部分译文，重试</button>`;
+  if (st === "done") return `<span class="translation-state">${engine === "ai" ? "AI 译文" : engine === "curated" ? "示例译文" : "自动译文"}</span>`;
   return "";
 }
 function fulltextBadge(p) {
@@ -32,15 +32,15 @@ function fulltextBadge(p) {
 function pendingZh(paper) {
   const st = paper.translation?.status || "idle";
   if (st === "loading") return "译文生成中…";
-  if (st === "error") return "暂无译文 · 翻译服务不可用";
-  if (st === "partial") return "暂无译文 · 点击「中英对照」重试";
-  if (st === "idle") return autoTranslate ? "译文生成中…" : "尚未翻译 · 可在分析设置中开启";
+  if (st === "error") return "暂无译文，翻译服务不可用";
+  if (st === "partial") return "暂无译文，点击「中英对照」重试";
+  if (st === "idle") return autoTranslate ? "译文生成中…" : "尚未翻译，可在分析设置中开启";
   return "暂无译文";
 }
 function onelineLabel(p) {
-  if (p.onelineSource === "ai") return `AI 一句话总结<span>· 已人工核对前请勿直接引用</span>`;
-  if (p.onelineSource === "curated") return `一句话总结<span>· 示例译文经人工校对</span>`;
-  return `一句话速览<span>· 原文摘录，自动选取</span>`;
+  if (p.onelineSource === "ai") return `AI 一句话总结<span>，已人工核对前请勿直接引用</span>`;
+  if (p.onelineSource === "curated") return `一句话总结<span>，示例译文经人工校对</span>`;
+  return `一句话速览<span>，原文摘录，自动选取</span>`;
 }
 function sentenceHtml(p, i, pi) {
   const s = p.sentences[i], ref = `${L[pi]}${i + 1}`;
@@ -77,10 +77,10 @@ function fulltextBlockHtml(p) {
   const editBtn = `<button type="button" class="ft-btn" data-ft-edit="${esc(p.id)}">补入 PDF / 全文</button>`;
   if (st === "loading") note = `正在检索开放获取全文：Europe PMC / arXiv / OA PDF…`;
   else if (st === "oa") {
-    note = `来源：${esc(ft.source || "开放获取版本")} · ${ft.sections?.length || 0} 节 · 约 ${ft.chars || 0} 字。开放获取版本与出版社正式版可能存在版本/排版差异；匹配到的摘要相关段以浅色标出，找不到时不硬标。`;
+    note = `来源：${esc(ft.source || "开放获取版本")}，共 ${ft.sections?.length || 0} 节，约 ${ft.chars || 0} 字。开放获取版本与出版社正式版可能存在版本或排版差异；匹配到的摘要相关段以浅色标出，找不到时不硬标。`;
     actions = `<button type="button" class="ft-btn" data-ft-toggle="${esc(p.id)}">${S.openFull.has(p.id) ? "收起原文全文" : "展开原文全文"}</button>`;
   } else if (st === "user") {
-    note = `来源：${esc(ft.source || "你上传/粘贴的原文")} · 约 ${ft.chars || 0} 字。仅保存在本机浏览器；分享链接不包含全文。`;
+    note = `来源：${esc(ft.source || "你上传或粘贴的原文")}，约 ${ft.chars || 0} 字。仅保存在本机浏览器；分享链接不包含全文。`;
     actions = `<button type="button" class="ft-btn" data-ft-toggle="${esc(p.id)}">${S.openFull.has(p.id) ? "收起原文全文" : "展开原文全文"}</button>`;
   } else if (st === "paywalled") {
     note = `${esc(ft.message || "未发现可自动获取的开放获取全文，可能受出版社付费墙或版权限制。这里不编造全文，仅呈现摘要。")} 可查看原文，或补入 PDF / 粘贴全文。`;
@@ -93,9 +93,9 @@ function fulltextBlockHtml(p) {
     actions = `<button type="button" class="ft-btn" data-ft-load="${esc(p.id)}">获取开放获取全文</button>${editBtn}`;
   }
   const open = S.openFull.has(p.id) && ["oa", "user"].includes(st);
-  const sourceLink = st === "oa" && ft.url ? ` · <a href="${esc(ft.url)}" target="_blank" rel="noopener">打开全文来源 ↗</a>` : "";
+  const sourceLink = st === "oa" && ft.url ? ` <a href="${esc(ft.url)}" target="_blank" rel="noopener">${icon("external")}打开全文来源</a>` : "";
   return `<div class="fulltext" data-ft-id="${esc(p.id)}">
-    <div class="ft-bar"><span class="ft-label">ORIGINAL TEXT / 原文全文</span>${fulltextBadge(p)}</div>
+    <div class="ft-bar"><span class="ft-label">原文全文</span>${fulltextBadge(p)}</div>
     <p class="ft-note">${note}${sourceLink}</p>
     <div class="ft-actions">${actions}</div>
     ${open ? `<div class="ft-body">${fulltextBodyHtml(p)}</div>` : ""}
@@ -104,14 +104,14 @@ function fulltextBlockHtml(p) {
 function paperHtml(p, pi) {
   const hasUrl = validUrl(p.links?.url || p.url);
   const sourceList = (p.sources || []).filter(a => a && a.name);
-  const provenance = sourceList.length ? `<details class="provenance"><summary>抓取出处 · ${sourceList.length} 个来源</summary>
+  const provenance = sourceList.length ? `<details class="provenance"><summary>抓取出处（${sourceList.length} 个来源）</summary>
     ${p.titleSource || p.abstractSource ? `<p class="provenance-summary">题名取自 <b>${esc(p.titleSource || "—")}</b>，摘要取自 <b>${esc(p.abstractSource || "—")}</b>。字段分别择优合并，下面是完整尝试记录。</p>` : ""}
-    <ul class="provenance-list">${sourceList.map(a => `<li class="${a.ok ? "ok" : "fail"}">${a.ok ? "✓" : "×"} <b>${esc(a.name)}</b>${a.detail ? ` — ${esc(a.detail)}` : ""}</li>`).join("")}</ul></details>` : "";
+    <ul class="provenance-list">${sourceList.map(a => `<li class="${a.ok ? "ok" : "fail"}">${a.ok ? icon("check") : icon("close")}<span><b>${esc(a.name)}</b>${a.detail ? `：${esc(a.detail)}` : ""}</span></li>`).join("")}</ul></details>` : "";
   return `<article class="paper-card" id="paper-${L[pi]}" data-paper-id="${esc(p.id)}">
-    <header class="paper-top"><span class="paper-letter">PAPER ${L[pi]}</span><div class="paper-badges">${translationPhase(p)}</div></header>
+    <header class="paper-top"><span class="paper-letter">论文 ${L[pi]}</span><div class="paper-badges">${translationPhase(p)}</div></header>
     <h2 class="paper-title">${esc(p.title || "未命名论文")}</h2>
     <p class="paper-meta">${esc(p.meta || "未提供出处信息")}</p>
-    <div class="paper-links">${hasUrl ? `<a class="paper-link" href="${esc(p.links?.url || p.url)}" target="_blank" rel="noopener">打开原文 ↗</a>` : `<span class="paper-link" title="没有可用的原文地址">原文地址未提供</span>`}${p.links?.doi ? `<span class="paper-link" title="DOI">${esc(p.links.doi)}</span>` : ""}</div>
+    <div class="paper-links">${hasUrl ? `<a class="paper-link" href="${esc(p.links?.url || p.url)}" target="_blank" rel="noopener">${icon("external")}打开原文</a>` : `<span class="paper-link" title="没有可用的原文地址">原文地址未提供</span>`}${p.links?.doi ? `<span class="paper-link" title="DOI">${esc(p.links.doi)}</span>` : ""}</div>
     ${provenance}
     ${p.oneline ? `<div class="oneline"><span class="oneline-label">${onelineLabel(p)}</span><p class="oneline-text" data-raw="${esc(p.oneline)}">${esc(p.oneline)}</p></div>` : ""}
     <div class="sentences">${p.sentences.map((_, i) => sentenceHtml(p, i, pi)).join("")}</div>
@@ -127,19 +127,18 @@ function renderPapers() {
 }
 function renderToolbar() {
   $("#toolbarLabel").textContent = S.mode === "example" ? "示例对照" : "本次对照";
-  $("#resultKicker").textContent = S.mode === "example" ? "ISSUE 06 / 对照样本" : "CURRENT / 本次对照";
   const strong = S.conclusions.filter(c => scoreConclusion(c).level === "strong").length;
   const weak = S.conclusions.filter(c => scoreConclusion(c).level === "weak").length;
   const none = S.conclusions.filter(c => scoreConclusion(c).level === "none").length;
   const full = S.papers.filter(p => ["oa", "user"].includes(p.fulltext?.status)).length;
-  $("#resultSummary").innerHTML = `<b>${S.papers.length} 篇论文</b> · ${S.conclusions.length} 条结论（强 ${strong} / 弱 ${weak} / 无依据 ${none}） · 全文可用 ${full} 篇`;
+  $("#resultSummary").innerHTML = `<span><b>${S.papers.length}</b> 篇论文</span><span><b>${S.conclusions.length}</b> 条结论（强 ${strong}，弱 ${weak}，无依据 ${none}）</span><span>全文可用 <b>${full}</b> 篇</span>`;
   $("#btnTranslate").setAttribute("aria-pressed", String(!!S.showTranslation));
   document.body.classList.toggle("show-zh", !!S.showTranslation);
   $("#translationNote").textContent = S.analysisMode === "curated"
     ? "点任意一句：高亮它，也高亮它的译文。示例译文经人工校对；实际机器译文仅供辅助，以原文为准。"
     : "点任意一句：高亮它，也高亮它的译文。译文由自动翻译或 AI 生成，仅供辅助阅读，以原文为准。";
-  $("#footerStamp").textContent = S.mode === "example" ? "证据优先 · 不编造 · 可复核" : "抓取记录已保留 · 无依据不补写";
-  document.title = S.mode === "example" ? "论文摘要对比工具 · 先看证据，再读论文" : `论文对比：${S.papers.map(p => shortTitle(p.title, 32)).join(" × ")} · 论文摘要对比工具`;
+  $("#footerStamp").textContent = S.mode === "example" ? "证据优先，不编造，可复核" : "抓取记录已保留，无依据不补写";
+  document.title = S.mode === "example" ? "论文摘要对比工具 · 先看证据，再读论文" : `论文对比：${S.papers.map(p => shortTitle(p.title, 32)).join(" × ")}，论文摘要对比工具`;
 }
 function renderAnalysisStrip() {
   const strong = S.conclusions.filter(c => scoreConclusion(c).level === "strong").length;
@@ -149,12 +148,12 @@ function renderAnalysisStrip() {
   $("#analysisStrip").innerHTML = `<span><b>分析方式</b> ${mode}</span>
     <span class="strip-stat">强支撑 <strong>${strong}</strong></span><span class="strip-stat">弱支撑 <strong>${weak}</strong></span><span class="strip-stat">无依据 <strong>${none}</strong></span>
     <span class="strip-note" title="${esc(S.analysisNote || "")}">${esc(S.analysisNote || "")}</span>
-    ${S.analysisMode !== "ai" ? `<button type="button" class="strip-action" data-open-settings="1">用 API Key 深读 →</button>` : ""}`;
+    ${S.analysisMode !== "ai" ? `<button type="button" class="strip-action" data-open-settings="1">用 API Key 深读</button>` : ""}`;
 }
 function renderConclusions() {
   const box = $("#conclusions"), pane = $("#evidenceBody");
   if (!S.conclusions.length) {
-    box.innerHTML = `<div class="empty-state"><h3>还没有结论</h3><p>规则分析没有产出可靠结论。你可以手动添加一条并绑定原句，或用自己的 API Key 让模型基于这些摘要做证据对齐。</p><div class="empty-actions"><button type="button" class="btn primary" data-open-add="1">＋ 添加结论</button><button type="button" class="btn" data-open-settings="1">AI 分析</button></div></div>`;
+    box.innerHTML = `<div class="empty-state"><h3>还没有结论</h3><p>规则分析没有产出可靠结论。你可以手动添加一条并绑定原句，或用自己的 API Key 让模型基于这些摘要做证据对齐。</p><div class="empty-actions"><button type="button" class="btn primary" data-open-add="1">${icon("plus")}添加结论</button><button type="button" class="btn" data-open-settings="1">AI 分析</button></div></div>`;
     pane.innerHTML = `<p class="evidence-empty">暂无结论。添加一条结论后，这里会显示它对应的逐句依据链。</p>`;
     return;
   }
@@ -175,16 +174,16 @@ function renderConclusions() {
 function renderEvidence() {
   const pane = $("#evidenceBody");
   const c = S.conclusions[S.active];
-  if (!c) { pane.innerHTML = `<p class="evidence-kicker">EVIDENCE CHAIN / 依据链</p><p class="evidence-empty">选择任意结论，查看它的逐句依据链。</p>`; return; }
+  if (!c) { pane.innerHTML = `<p class="evidence-kicker">依据链</p><p class="evidence-empty">选择任意结论，查看它的逐句依据链。</p>`; return; }
   const sc = scoreConclusion(c);
-  const head = `<div class="evidence-meta"><span class="evidence-kicker">EVIDENCE / 依据链</span><span class="evidence-index">${String(S.active + 1).padStart(2, "0")}</span><span class="badge b-${sc.level}">${LEVEL[sc.level]}</span><span class="score">可信度 <b>${sc.score}</b>/100</span></div><p class="evidence-quote">${esc(c.text)}</p>`;
+  const head = `<div class="evidence-meta"><span class="evidence-kicker">依据链</span><span class="evidence-index">${String(S.active + 1).padStart(2, "0")} / ${String(S.conclusions.length).padStart(2, "0")}</span><span class="badge b-${sc.level}">${LEVEL[sc.level]}</span><span class="score">可信度 <b>${sc.score}</b>/100</span></div><p class="evidence-quote">${esc(c.text)}</p>`;
   if (!sc.refs.length) {
     pane.innerHTML = `${head}<div class="evidence-none"><strong>无原文依据</strong>这条结论只作为待核查假设保留，可信度记为 0。请为它绑定原句，或删除它。</div>`;
     return;
   }
   const items = sc.refs.map(ref => {
     const p = paperOf(ref), s = sentenceOf(ref); if (!s) return "";
-    return `<li class="chain-item"><div class="chain-head">${refChip(ref)}<span class="chain-paper" title="${esc(p.title)}">论文 ${ref[0]} · 摘要原句</span></div>
+    return `<li class="chain-item"><div class="chain-head">${refChip(ref)}<span class="chain-paper" title="${esc(p.title)}">论文 ${ref[0]}</span><span class="chain-kind">摘要原句</span></div>
       <p class="chain-text">${esc(s.text)}</p>${s.zh && S.showTranslation ? `<p class="chain-zh">${esc(s.zh)}</p>` : ""}</li>`;
   }).join("");
   const papers = new Set(sc.refs.map(r => r[0])).size;
@@ -216,15 +215,26 @@ function renderAll() {
   applySearch(false);
   if (S.query) $("#searchInput").value = S.query;
 }
-function selectConclusion(index) {
+function scrollToSentence(ref) {
+  if (!ref) return;
+  const el = $(`#papers .sentence[data-ref="${ref}"]`); if (!el) return;
+  /* Compute the visible sticky chrome instead of hard-coding it: the context bar can wrap on phones. */
+  const toolbarH = $(".toolbar")?.getBoundingClientRect().height || 0;
+  const context = $("#paperContext");
+  const contextH = context && !context.hidden ? context.getBoundingClientRect().height + 22 : 0;
+  const offset = Math.round(toolbarH + contextH + 12);
+  const top = el.getBoundingClientRect().top + scrollY - offset;
+  scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+}
+function selectConclusion(index, opts = {}) {
   if (!S.conclusions[index]) return;
-  S.active = index; S.focusedRef = "";
+  S.active = index;
+  const firstRef = activeRefs()[0] || "";
+  S.focusedRef = firstRef;
   $$("#conclusions .citem").forEach((el, i) => { const on = i === index; el.classList.toggle("active", on); const btn = $(".citem-main", el); if (btn) btn.setAttribute("aria-pressed", String(on)); });
   renderEvidence(); updateSentenceHighlights();
-  if (innerWidth <= 900) {
-    const pane = $("#evidencePane");
-    scrollTo({ top: Math.max(0, pane.getBoundingClientRect().top + scrollY - (innerWidth < 640 ? 112 : 78)), behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }
+  if (opts.scroll !== false && firstRef) scrollToSentence(firstRef);
 }
 function selectTerm(index) {
   if (!S.terms[index]) return;
@@ -240,6 +250,21 @@ function updateSentenceHighlights() {
     el.classList.toggle("is-focus", focus);
     el.setAttribute("aria-pressed", String(focus));
   });
+  renderPaperContext();
+}
+/* Sticky context bar inside the original-text section: keeps the active conclusion,
+   its reference switches and a way back to the evidence chain visible after the jump. */
+function renderPaperContext() {
+  const bar = $("#paperContext"); if (!bar) return;
+  const c = S.conclusions[S.active];
+  if (!c || S.active < 0) { bar.hidden = true; return; }
+  const refs = activeRefs();
+  bar.hidden = false;
+  $("#paperContextIndex").textContent = `${String(S.active + 1).padStart(2, "0")} / ${String(S.conclusions.length).padStart(2, "0")}`;
+  const text = $("#paperContextText"); text.textContent = c.text; text.title = c.text;
+  $("#paperContextRefs").innerHTML = refs.length
+    ? refs.map(r => `<button type="button" class="context-ref${r === S.focusedRef ? " is-current" : ""}" data-context-ref="${esc(r)}"${r === S.focusedRef ? ' aria-current="true"' : ""} aria-label="定位原文句 ${esc(r)}">${esc(r)}</button>`).join("")
+    : `<span class="context-none">无原文依据</span>`;
 }
 function updateTranslationStatusUI(paper) {
   if (!S.papers.includes(paper)) return;

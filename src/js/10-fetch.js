@@ -242,7 +242,7 @@ async function fetchPage(url) {
       if (!text || text.length < 200) throw new UserError("返回内容过短");
       const { r, found } = t.reader ? recordFromJina(text, url) : recordFromHtml(text, url);
       if (!found) throw new UserError(t.reader ? "页面被拦截，或没有可用的 Abstract 段落" : "页面里没有 citation / DC 标题、摘要或 DOI");
-      return { record: r, attempt: { name: "页面元数据", ok: true, detail: `${t.name} · ${r.abstract ? "含摘要/描述" : r.doi ? "仅 DOI" : "仅标题"}` }, prologue: "页面元数据" };
+  return { record: r, attempt: { name: "页面元数据", ok: true, detail: `${t.name}：${r.abstract ? "含摘要/描述" : r.doi ? "仅 DOI" : "仅标题"}` }, prologue: "页面元数据" };
     } catch (err) { errs.push(`${t.name}：${err.message}`); }
   }
   throw new UserError(`没能读取论文页面（${errs.join("；")}）。请在出版社页面复制 DOI，或使用「手动粘贴」/ 上传 PDF。`);
@@ -268,7 +268,7 @@ async function fetchPdfUrlRecord(url) {
   const r = emptyRecord();
   r.title = pdf.title; r.abstract = pdf.abstract; r.url = url; r.landingUrls = [url];
   r.oa = true;
-  const attempt = { name: "PDF 链接", ok: true, detail: `${via} · ${pdf.pageCount} 页 · ${pdf.abstract ? "含摘要" : "缺摘要"}` };
+  const attempt = { name: "PDF 链接", ok: true, detail: `${via}，${pdf.pageCount} 页，${pdf.abstract ? "含摘要" : "缺摘要"}` };
   return { record: r, attempt, prologue: await pdfFull(pdf, `PDF 链接（${via}）`) };
 }
 function pdfFull(pdf, label) {
@@ -327,7 +327,7 @@ function finalizeResult(merged, attempts) {
   if (!parts.length && sourceHost(links.url)) parts.push(sourceHost(links.url));
   return {
     title, abstract, hasAbstract: abstract.length > 0,
-    meta: parts.join(" · "), authors, venue: merged.venue || "", year: merged.year || "",
+    meta: parts.join("，"), authors, venue: merged.venue || "", year: merged.year || "",
     links, attempts, titleSource: merged.titleSource || "", abstractSource: merged.abstractSource || "",
     seedFull: merged.seedFull || null
   };
@@ -668,7 +668,7 @@ async function loadFulltext(paper) {
   const links = paper.links || {};
   const candidates = [];
   if (links.pmcid) candidates.push({
-    label: `Europe PMC 开放获取全文 · ${links.pmcid}`, url: `https://europepmc.org/articles/${links.pmcid}`,
+      label: `Europe PMC 开放获取全文（${links.pmcid}）`, url: `https://europepmc.org/articles/${links.pmcid}`,
     run: async () => { const xml = await fetchText(`https://www.ebi.ac.uk/europepmc/webservices/rest/${links.pmcid}/fullTextXML`, 66000); return parseJatsFulltext(xml); }
   });
   if (links.arxivId) {
@@ -684,14 +684,14 @@ async function loadFulltext(paper) {
   for (const pdf of (links.isOa ? (links.pdfUrls || []) : []).slice(0, 5)) {
     if (links.arxivId && pdf.includes(`/pdf/${links.arxivId}`)) continue;
     candidates.push({
-      label: `开放获取 PDF · ${sourceHost(pdf) || "链接"}`, url: pdf,
+      label: `开放获取 PDF（${sourceHost(pdf) || "链接"}）`, url: pdf,
       run: async () => { const { buffer, via } = await fetchBinaryFlexible(pdf); const result = await extractPdfBuffer(buffer, { sourceName: "开放获取 PDF" }); if (!result.paragraphs.length) throw new UserError("PDF 没有正文段落"); return [{ head: `PDF 原文（${via}）`, paras: result.paragraphs }]; }
     });
   }
   if (links.isOa) for (const pageUrl of openLandingCandidates(links).slice(0, 2)) {
     if (links.arxivId && pageUrl.includes("arxiv.org")) continue;
     candidates.push({
-      label: `开放获取页面 · ${sourceHost(pageUrl)}`, url: pageUrl,
+      label: `开放获取页面（${sourceHost(pageUrl)}）`, url: pageUrl,
       run: async () => { const html = await fetchText(pageUrl, 20000).catch(() => fetchText(PROXIES[0].url(pageUrl), 24000).catch(() => fetchText(PROXIES[1].url(pageUrl), 24000))); return parseHtmlFulltext(html); }
     });
   }

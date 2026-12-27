@@ -36,7 +36,7 @@ function toast(text, kind = "") {
 }
 function scrollToResults() {
   const target = $("#conclusionsSection"); if (!target) return;
-  const offset = innerWidth < 640 ? 120 : 86;
+  const offset = innerWidth <= 640 ? 112 : 66;
   const top = target.getBoundingClientRect().top + scrollY - offset;
   scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
@@ -178,7 +178,7 @@ function renderHistory() {
     const c = Array.isArray(x.data.conclusions) ? x.data.conclusions.length : 0;
     const p = Array.isArray(x.data.papers) ? x.data.papers.length : 0;
     const titles = Array.isArray(x.titles) ? x.titles : (x.data.papers || []).map(p => shortTitle(p.title, 50));
-    return `<article class="history-item"><button type="button" class="history-main" data-history-load="${esc(x.id)}"><h3>${esc(titles.join(" × "))}</h3><p class="history-meta">${esc(fmtWhen(x.time))} · ${p} 篇论文 · ${c} 条结论 · 不含全文</p></button><button type="button" class="history-delete" data-history-delete="${esc(x.id)}">删除</button></article>`;
+    return `<article class="history-item"><button type="button" class="history-main" data-history-load="${esc(x.id)}"><h3>${esc(titles.join(" × "))}</h3><p class="history-meta">${esc(fmtWhen(x.time))}，${p} 篇论文，${c} 条结论，不含全文</p></button><button type="button" class="history-delete" data-history-delete="${esc(x.id)}">删除</button></article>`;
   }).join("")}</div>`;
 }
 function openHistory() { renderHistory(); openDialog($("#historyDialog")); }
@@ -210,11 +210,11 @@ function progressText(ident) {
   return "处理中…";
 }
 function jobRowHtml(row, idx) {
-  const mark = row.status === "loading" ? `<span class="status-mark"><span class="spinner" aria-hidden="true"></span></span>` : `<span class="status-mark">${row.status === "ok" ? "✓" : row.status === "incomplete" ? "!" : "×"}</span>`;
+  const mark = row.status === "loading" ? `<span class="status-mark"><span class="spinner" aria-hidden="true"></span></span>` : `<span class="status-mark">${row.status === "ok" ? icon("check") : row.status === "incomplete" ? icon("alert") : icon("close")}</span>`;
   const title = row.result?.title || row.label || `论文 ${L[idx]}`;
   const text = row.status === "loading" ? (row.stage || "处理中…") : row.status === "ok" ? "已取得标题与摘要" : row.status === "incomplete" ? `未自动加入：${row.error}` : (row.error || "失败");
-  const traces = Array.isArray(row.result?.attempts) && row.result.attempts.length ? `<details class="status-details"><summary>查看 ${row.result.attempts.length} 个来源的尝试记录</summary><ul class="status-traces">${row.result.attempts.map(a => `<li><b>${a.ok ? "✓" : "×"} ${esc(a.name)}</b> — ${esc(a.detail || (a.ok ? "成功" : "失败"))}</li>`).join("")}</ul></details>` : "";
-  return `<div class="status-row ${row.status === "ok" ? "ok" : row.status === "loading" ? "loading" : "fail"}">${mark}<div class="status-main"><div class="status-line"><span class="status-name">论文 ${L[idx]} · ${esc(title)}</span><span class="status-text">${esc(text)}</span></div><div class="status-meta">${esc(row.raw || "")}</div>${traces}</div></div>`;
+  const traces = Array.isArray(row.result?.attempts) && row.result.attempts.length ? `<details class="status-details"><summary>查看 ${row.result.attempts.length} 个来源的尝试记录</summary><ul class="status-traces">${row.result.attempts.map(a => `<li><b>${a.ok ? icon("check") : icon("close")}${esc(a.name)}</b><span>${esc(a.detail || (a.ok ? "成功" : "失败"))}</span></li>`).join("")}</ul></details>` : "";
+  return `<div class="status-row ${row.status === "ok" ? "ok" : row.status === "loading" ? "loading" : "fail"}">${mark}<div class="status-main"><div class="status-line"><span class="status-name">论文 ${L[idx]}：${esc(title)}</span><span class="status-text">${esc(text)}</span></div><div class="status-meta">${esc(row.raw || "")}</div>${traces}</div></div>`;
 }
 function renderJobStatus() {
   const box = $("#intakeStatus"); if (!box) return;
@@ -223,13 +223,13 @@ function renderJobStatus() {
   box.hidden = false;
   const done = rows.filter(r => r.status !== "loading").length, total = rows.length;
   if (!rows.length) {
-    box.innerHTML = `<div class="status-head"><div><strong>没有开始解析</strong><small>${esc(JOB.summary)}</small></div><button type="button" class="status-close" data-job-close aria-label="关闭状态">×</button></div>`;
+    box.innerHTML = `<div class="status-head"><div><strong>没有开始解析</strong><small>${esc(JOB.summary)}</small></div><button type="button" class="status-close" data-job-close aria-label="关闭状态">${icon("close")}</button></div>`;
     return;
   }
   const headText = JOB.running ? (JOB.mode === "pdf" ? `正在本地解析 PDF ${done}/${total}` : `正在抓取论文 ${done}/${total}`) : (JOB.summary || "处理完成");
   const headSub = JOB.running ? "每一步都会留下来源或失败原因" : JOB.built ? "对比已更新；可关闭此记录" : "不会把失败的条目混进对照";
   const valid = rows.filter(rowValid).length;
-  const close = JOB.running ? "" : `<button type="button" class="status-close" data-job-close aria-label="关闭状态">×</button>`;
+  const close = JOB.running ? "" : `<button type="button" class="status-close" data-job-close aria-label="关闭状态">${icon("close")}</button>`;
   let actions = "";
   if (!JOB.running && !JOB.compact) {
     actions += valid >= 2 && valid < total ? `<button type="button" class="btn small primary" data-job-action="build-valid">对比可用的 ${valid} 篇</button>` : "";
@@ -326,7 +326,7 @@ async function startPdfCompare(fileList) {
   if (files.length > 5) { JOB = { mode: "pdf", running: false, rows: [], summary: `一次最多 5 个 PDF，这次选了 ${files.length} 个，请分两批。`, compact: false, built: false }; renderJobStatus(); return; }
   JOB = {
     mode: "pdf", running: true, summary: "", compact: false, built: false,
-    rows: files.map(file => ({ label: file.name, raw: `${(file.size / 1048576).toFixed(2)} MB · ${file.name}`, status: "loading", stage: "读取 PDF…", file, ident: null, result: null, error: "", _t: 0 }))
+    rows: files.map(file => ({ label: file.name, raw: `${(file.size / 1048576).toFixed(2)} MB，${file.name}`, status: "loading", stage: "读取 PDF…", file, ident: null, result: null, error: "", _t: 0 }))
   };
   setFetchBusy(true); renderJobStatus();
   await Promise.all(JOB.rows.map(async row => {
@@ -336,8 +336,8 @@ async function startPdfCompare(fileList) {
       } });
       const full = pdfFull(pdf, `本地 PDF（${row.file.name}）`);
       row.result = {
-        title: pdf.title, abstract: pdf.abstract, meta: `PDF 本地解析 · ${pdf.pageCount} 页`, titleSource: "PDF 文本层", abstractSource: "PDF 文本层",
-        links: { url: "" }, attempts: [{ name: "本地 PDF 解析（pdf.js）", ok: true, detail: `${pdf.pageCount} 页 · 提取正文 ${pdf.fullText.length} 字` }], seedFull: full
+        title: pdf.title, abstract: pdf.abstract, meta: `PDF 本地解析，${pdf.pageCount} 页`, titleSource: "PDF 文本层", abstractSource: "PDF 文本层",
+        links: { url: "" }, attempts: [{ name: "本地 PDF 解析（pdf.js）", ok: true, detail: `${pdf.pageCount} 页，提取正文 ${pdf.fullText.length} 字` }], seedFull: full
       };
       row.label = pdf.title || row.file.name;
       if (pdf.title && pdf.abstract) { row.status = "ok"; row.error = ""; }
@@ -383,18 +383,18 @@ function openEditor(opts = {}) {
 }
 function renderEditors() {
   $("#editorRows").innerHTML = editors.map((e, i) => `<article class="editor-card" data-i="${i}">
-    <div class="editor-head"><span class="stamp">论文 ${L[i]}${editors.length > 2 ? "" : " · 必填"}</span>${editors.length > 2 ? `<button type="button" class="editor-remove" data-editor-remove="${i}">移除此篇</button>` : ""}</div>
-    <div class="editor-grid"><label class="field">标题<input type="text" data-edit="title" value="${esc(e.title)}" placeholder="论文标题"></label><label class="field">作者 / 期刊 / 年份 / DOI<input type="text" data-edit="meta" value="${esc(e.meta)}" placeholder="Jumper et al. · Nature 2021 · DOI 10.1038/…"></label></div>
+    <div class="editor-head"><span class="stamp">论文 ${L[i]}${editors.length > 2 ? "" : "（必填）"}</span>${editors.length > 2 ? `<button type="button" class="editor-remove" data-editor-remove="${i}">移除此篇</button>` : ""}</div>
+    <div class="editor-grid"><label class="field">标题<input type="text" data-edit="title" value="${esc(e.title)}" placeholder="论文标题"></label><label class="field">作者 / 期刊 / 年份 / DOI<input type="text" data-edit="meta" value="${esc(e.meta)}" placeholder="Jumper et al., Nature 2021, DOI 10.1038/…"></label></div>
     <label class="field">摘要原文（按句切分并编号）<textarea rows="5" data-edit="abstract" placeholder="粘贴摘要原文；至少包含两句可读文本。">${esc(e.abstract)}</textarea></label>
     <div class="editor-tools">
       <label class="file-pick">上传 PDF 填入<input type="file" accept="application/pdf,.pdf" data-editor-pdf="${i}"></label>
       <div class="editor-doi-row"><input type="text" data-editor-doi="${i}" placeholder="或粘贴 DOI / arXiv 链接" spellcheck="false" autocomplete="off"><button type="button" class="btn small" data-editor-fetch="${i}">抓取</button></div>
     </div>
-    <details class="editor-full"${i === editorFullFocus || e.fullText ? " open" : ""}><summary>论文全文（可选）— 粘贴后会原样显示；上传 PDF 会自动填入</summary><textarea rows="4" data-edit="fullText" placeholder="粘贴论文全文原文…">${esc(e.fullText)}</textarea></details>
+    <details class="editor-full"${i === editorFullFocus || e.fullText ? " open" : ""}><summary>论文全文（可选）。粘贴后原样显示；上传 PDF 会自动填入</summary><textarea rows="4" data-edit="fullText" placeholder="粘贴论文全文原文…">${esc(e.fullText)}</textarea></details>
     <div class="form-msg" data-editor-msg="${i}"></div>
   </article>`).join("");
   $("#btnAddPaper").disabled = editors.length >= 5;
-  $("#btnAddPaper").textContent = editors.length >= 5 ? "已达到 5 篇上限" : "＋ 添加一篇";
+  $("#btnAddPaper").innerHTML = editors.length >= 5 ? "已达到 5 篇上限" : `${icon("plus")}<span>添加一篇</span>`;
 }
 async function handleEditorDoi(i) {
   const input = $(`#editorRows [data-editor-doi="${i}"]`), raw = input?.value.trim() || "";
@@ -419,7 +419,7 @@ async function handleEditorPdf(i, file) {
   try {
     const pdf = await extractPdfFile(file, { sourceName: file.name, onProgress: (page, total) => setEditorCardMsg(i, `解析第 ${page}/${total} 页…`) });
     const e = editors[i];
-    e.title = pdf.title || e.title; e.meta = e.meta || `PDF 本地解析 · ${pdf.pageCount} 页`; e.abstract = pdf.abstract || e.abstract; e.fullText = pdf.fullText;
+    e.title = pdf.title || e.title; e.meta = e.meta || `PDF 本地解析，${pdf.pageCount} 页`; e.abstract = pdf.abstract || e.abstract; e.fullText = pdf.fullText;
     e.sentences = null;
     renderEditors();
     setEditorCardMsg(i, pdf.title && pdf.abstract ? `已提取标题、摘要与全文（${pdf.pageCount} 页）。` : `已填入全文（${pdf.pageCount} 页），但${!pdf.title && !pdf.abstract ? "未识别标题与摘要" : !pdf.title ? "未识别标题" : "未识别摘要"}，请手动补齐。`, !pdf.abstract || !pdf.title);
@@ -487,7 +487,7 @@ async function handleAI(kind) {
     if (analyze) {
       const payload = await aiApply();
       renderAll(); saveHistory({ replaceId: S.historyId || null });
-      closeDialog($("#settingsDialog")); selectConclusion(0); scrollToResults();
+      closeDialog($("#settingsDialog")); selectConclusion(0, { scroll: false }); scrollToResults();
       toast(`AI 已生成 ${S.conclusions.length} 条结论、${S.terms.length} 个术语${payload.badRefs?.length ? `；剔除 ${payload.badRefs.length} 个无效句号` : ""}。`, "ok");
     } else {
       const r = await aiTranslateAll(); renderAll(); saveHistory({ replaceId: S.historyId || null });
@@ -503,6 +503,7 @@ async function openShare() {
   const box = $("#shareUrl"), msg = $("#shareMsg"), notice = $("#shareNotice"), copy = $("#btnCopyShare");
   const local = location.protocol === "file:";
   openDialog($("#shareDialog")); box.value = ""; setFormMsg(msg, "正在打包当前对比…"); notice.className = "notice-box"; notice.textContent = ""; copy.disabled = true;
+  const upfront = $(".share-upfront"); if (upfront) upfront.hidden = !local;
   copy.textContent = local ? "仍要复制本地链接" : "复制链接";
   try {
     const payload = await packShare(snapshot());
@@ -512,10 +513,10 @@ async function openShare() {
     try { history.replaceState(null, "", "#v=" + payload); } catch {}
     if (local) {
       notice.className = "notice-box warn";
-      notice.innerHTML = `<strong>本地文件模式 · 不能跨电脑分享。</strong> 这条链接包含你的本机文件路径，只在当前电脑上打开同一文件时有效，<strong>请勿直接发给别人</strong>。要生成可转发的链接：把本文件上传到 GitHub Pages 等任意 http(s) 静态网站，再从网站地址打开并重新生成。<br><strong>写入链接：</strong>摘要、译文、结论、术语、对比表。<strong>不写入：</strong>API Key、历史记录、上传的全文。`;
+      notice.innerHTML = `<strong>本地文件模式：不能跨电脑分享。</strong> 这条链接包含本机文件路径，只在当前电脑打开同一文件时有效，<strong>请勿直接发给别人</strong>。要生成可转发的链接，请先把本文件部署到任意 http(s) 静态网站，再从网站地址生成。`;
     } else {
       notice.className = "notice-box" + (url.length > 12000 ? " warn" : "");
-      notice.innerHTML = `<strong>网页模式 · 可跨电脑打开。</strong> 对比数据写在 # 之后，不上传服务器，发给对方即可恢复这次对照。${url.length > 12000 ? `<br><strong>链接较长（${url.length.toLocaleString()} 字符）。</strong> 部分聊天软件可能截断，建议直接粘贴到浏览器地址栏。<br>` : "<br>"}<strong>写入链接：</strong>摘要、译文、结论、术语、对比表。<strong>不写入：</strong>API Key、历史记录、上传的全文。`;
+      notice.innerHTML = `<strong>网页模式：可跨电脑打开。</strong> 对比数据写在 # 之后，不上传服务器，发给对方即可恢复这次对照。${url.length > 12000 ? `<br><strong>链接较长（${url.length.toLocaleString()} 字符）。</strong> 部分聊天软件可能截断，建议直接粘贴到浏览器地址栏。` : ""}`;
     }
     setFormMsg(msg, local ? "本地链接已生成（仅本机有效，请勿直接发送）。" : "链接已生成，可发给他人；数据不上传服务器。", "ok"); copy.disabled = false;
   } catch (err) { setFormMsg(msg, "生成分享链接失败：" + err.message, "error"); }
@@ -532,7 +533,7 @@ async function copyShareUrl() {
 
 /* ---- manual conclusion ---- */
 function openConclusionDialog() {
-  const options = S.papers.map((p, pi) => `<div class="evidence-group">论文 ${L[pi]} · ${esc(shortTitle(p.title, 50))}</div>${p.sentences.map((s, si) => `<label class="evidence-option"><input type="checkbox" value="${L[pi]}${si + 1}"><span class="opt-ref">${L[pi]}${si + 1}</span><span class="opt-text">${esc(s.text)}</span></label>`).join("")}`).join("");
+  const options = S.papers.map((p, pi) => `<div class="evidence-group">论文 ${L[pi]}：${esc(shortTitle(p.title, 50))}</div>${p.sentences.map((s, si) => `<label class="evidence-option"><input type="checkbox" value="${L[pi]}${si + 1}"><span class="opt-ref">${L[pi]}${si + 1}</span><span class="opt-text">${esc(s.text)}</span></label>`).join("")}`).join("");
   $("#evidenceOptions").innerHTML = options || `<p class="fine-print">当前没有可绑定原句的论文。</p>`;
   $("#newConclusionText").value = ""; $("#newConclusionLevel").value = "strong"; setFormMsg($("#newConclusionMsg"), "");
   openDialog($("#conclusionDialog"));
@@ -546,7 +547,7 @@ function saveManualConclusion() {
   const c = makeConclusion(text, refs.join(" "), level, refs.length ? "手动批注：由你绑定原文句" : "手动批注：未绑定任何原句，明确标为无依据", "manual");
   S.conclusions.push(c); S.active = S.conclusions.length - 1; S.focusedRef = "";
   closeDialog($("#conclusionDialog")); renderAll(); saveHistory({ replaceId: S.historyId || null });
-  selectConclusion(S.active); toast(refs.length ? "已加入证据链，并高亮绑定原句。" : "已加入；没有绑定原句，所以标为无依据。", "ok");
+  selectConclusion(S.active, { scroll: false }); toast(refs.length ? "已加入证据链，并标记绑定原句。" : "已加入；没有绑定原句，所以标为无依据。", "ok");
 }
 
 /* ---- citation popover ---- */
@@ -556,7 +557,7 @@ function showCite(chip) {
   $("#citeRef").textContent = `依据句 ${ref}`; $("#citePaper").textContent = p.title || "未命名论文";
   $("#citeText").textContent = s.text + (s.zh && S.showTranslation ? "\n\n" + s.zh : "");
   const external = /^https?:/i.test(chip.getAttribute("href") || "");
-  $("#citeHint").textContent = external ? "点击打开论文页面 ↗" : "没有外部原文地址 · 点击定位原句";
+  $("#citeHint").textContent = external ? "点击打开论文页面" : "没有外部原文地址，点击定位原句";
   tip.hidden = false;
   const r = chip.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
   let left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12);

@@ -260,9 +260,9 @@ function updatePendingTranslations(paper) {
   const pi = S.papers.indexOf(paper); if (pi < 0) return;
   const status = paper.translation?.status || "idle";
   let msg = "";
-  if (status === "error") msg = "暂无译文 · 翻译服务不可用";
-  else if (status === "partial") msg = "暂无译文 · 点击「中英对照」重试";
-  else if (status === "idle" && !autoTranslate) msg = "尚未翻译 · 可在分析设置中开启";
+  if (status === "error") msg = "暂无译文，翻译服务不可用";
+  else if (status === "partial") msg = "暂无译文，点击「中英对照」重试";
+  else if (status === "idle" && !autoTranslate) msg = "尚未翻译，可在分析设置中开启";
   else if (status === "loading") msg = "译文生成中…";
   paper.sentences.forEach((s, i) => { if (!s.zh) refreshTranslationRow(paper, `${L[pi]}${i + 1}`, "", msg); });
 }
