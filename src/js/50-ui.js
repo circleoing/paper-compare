@@ -254,8 +254,24 @@ function bindGlobal() {
     } catch (err) { toast("分享链接无法恢复：" + err.message, "error"); }
   });
 }
+function bindEvidenceThread() {
+  const kick = () => scheduleThreads();
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", kick);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", kick);
+    window.visualViewport.addEventListener("scroll", kick);
+  }
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(kick);
+    for (const sel of ["#papers", "#paperContext", "#papersSection", ".toolbar"]) { const el = $(sel); if (el) ro.observe(el); }
+  }
+  window.addEventListener("load", kick);
+  if (document.fonts?.ready) document.fonts.ready.then(kick).catch(() => {});
+  kick();
+}
 async function boot() {
-  loadSettings(); loadTheme(); bindDialogs(); bindTabs(); bindIntake(); bindToolbar(); bindResultInteractions(); bindEditor(); bindSettings(); bindShareHistory(); bindGlobal();
+  loadSettings(); loadTheme(); bindDialogs(); bindTabs(); bindIntake(); bindToolbar(); bindResultInteractions(); bindEditor(); bindSettings(); bindShareHistory(); bindGlobal(); bindEvidenceThread();
   await restoreInitial();
   updateLinkHint();
   if (!location.hash) setTimeout(() => { if (!JOB.running) updateLinkHint(); }, 0);

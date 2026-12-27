@@ -251,6 +251,7 @@ function updateSentenceHighlights() {
     el.setAttribute("aria-pressed", String(focus));
   });
   renderPaperContext();
+  scheduleThreads();
 }
 /* Sticky context bar inside the original-text section: keeps the active conclusion,
    its reference switches and a way back to the evidence chain visible after the jump. */
@@ -259,12 +260,69 @@ function renderPaperContext() {
   const c = S.conclusions[S.active];
   if (!c || S.active < 0) { bar.hidden = true; return; }
   const refs = activeRefs();
+  const focusRef = S.focusedRef || refs[0] || "";
   bar.hidden = false;
   $("#paperContextIndex").textContent = `${String(S.active + 1).padStart(2, "0")} / ${String(S.conclusions.length).padStart(2, "0")}`;
   const text = $("#paperContextText"); text.textContent = c.text; text.title = c.text;
   $("#paperContextRefs").innerHTML = refs.length
-    ? refs.map(r => `<button type="button" class="context-ref${r === S.focusedRef ? " is-current" : ""}" data-context-ref="${esc(r)}"${r === S.focusedRef ? ' aria-current="true"' : ""} aria-label="定位原文句 ${esc(r)}">${esc(r)}</button>`).join("")
+    ? refs.map(r => `<button type="button" class="context-ref${r === focusRef ? " is-current" : ""}" data-context-ref="${esc(r)}"${r === focusRef ? ' aria-current="true"' : ""} aria-label="定位原文句 ${esc(r)}">${esc(r)}</button>`).join("")
     : `<span class="context-none">无原文依据</span>`;
+}
+/* Dashed evidence threads from the sticky conclusion bar to each source sentence.
+   The overlay lives in viewport coordinates and is recomputed on scroll / resize / zoom.
+   Lines run in the card's left padding, so they never cross the reading text. */
+let threadRaf = 0, threadTick = 0;
+function renderEvidenceThreads() {
+  const svg = $("#evidenceThread"); if (!svg) return;
+  const bar = $("#paperContext"), refs = activeRefs();
+  const clear = () => { if (svg.innerHTML) svg.innerHTML = ""; svg.dataset.threadCount = "0"; svg.dataset.threadActive = ""; };
+  if (!bar || bar.hidden || !refs.length || S.active < 0) { clear(); return; }
+  const br = bar.getBoundingClientRect();
+  if (br.width < 1 || br.height < 1 || br.bottom <= 0 || br.top >= innerHeight) { clear(); return; }
+  const focusRef = S.focusedRef || refs[0] || "";
+  const items = [];
+  for (const ref of refs) {
+    const el = $(`#papers .sentence[data-ref="${ref}"]`); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const y = Math.round(r.top + r.height / 2);
+    if (y < br.bottom + 8) continue;
+    items.push({ ref, y, railX: Math.round(r.left - 5), anchorX: Math.round(r.left + 1), visible: r.bottom > 0 && r.top < innerHeight });
+  }
+  if (!items.length) { clear(); return; }
+  const groups = new Map();
+  for (const it of items) { const g = groups.get(it.railX) || []; g.push(it); groups.set(it.railX, g); }
+  const startY = Math.round(br.bottom + 3);
+  let markup = "";
+  for (const [railX, list] of groups) {
+    list.sort((a, b) => a.y - b.y);
+    const lastY = list[list.length - 1].y;
+    const groupActive = list.some(x => x.ref === focusRef);
+    const activeTarget = list.find(x => x.ref === focusRef);
+    markup += `<g class="thread-rail${groupActive ? " has-active" : ""}" data-rail="${railX}">`;
+    markup += `<circle class="thread-port${groupActive ? " is-active" : ""}" cx="${railX}" cy="${startY}" r="2.4"></circle>`;
+    if (activeTarget) {
+      markup += `<path class="thread-trunk is-active" d="M ${railX} ${startY} V ${activeTarget.y}"></path>`;
+      if (lastY > activeTarget.y) markup += `<path class="thread-trunk" d="M ${railX} ${activeTarget.y} V ${lastY}"></path>`;
+    } else {
+      markup += `<path class="thread-trunk" d="M ${railX} ${startY} V ${lastY}"></path>`;
+    }
+    for (const t of list) {
+      const on = t.ref === focusRef;
+      markup += `<path class="thread-branch${on ? " is-active" : ""}" data-ref="${esc(t.ref)}" d="M ${railX} ${t.y - 7} Q ${railX} ${t.y} ${railX + 4} ${t.y} L ${t.anchorX} ${t.y}"></path>`;
+      markup += `<g class="thread-node${on ? " is-active" : ""}" data-ref="${esc(t.ref)}" data-x="${t.anchorX}" data-y="${t.y}" transform="translate(${t.anchorX} ${t.y})"><circle class="thread-ring" r="${on ? 4.6 : 3.3}"></circle><circle class="thread-dot" r="${on ? 2.3 : 1}"></circle></g>`;
+    }
+    markup += `</g>`;
+  }
+  svg.innerHTML = markup;
+  svg.dataset.threadCount = String(items.length);
+  svg.dataset.threadActive = focusRef;
+  svg.dataset.threadVisible = String(items.filter(x => x.visible).length);
+  svg.dataset.threadTick = String(++threadTick);
+}
+function scheduleThreads() {
+  if (threadRaf) return;
+  const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16));
+  threadRaf = raf(() => { threadRaf = 0; renderEvidenceThreads(); });
 }
 function updateTranslationStatusUI(paper) {
   if (!S.papers.includes(paper)) return;
@@ -291,5 +349,6 @@ function applySearch(count = true) {
     el.innerHTML = parts.map((part, i) => i % 2 ? (hits++, `<mark class="search-hit">${esc(part)}</mark>`) : esc(part)).join("");
   });
   if (count) $("#searchCount").textContent = q ? `${hits} 处` : "";
+  scheduleThreads();
 }
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

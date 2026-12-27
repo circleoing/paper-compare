@@ -174,6 +174,23 @@ async function main() {
     await page.sleep(150);
     assert.ok((await page.evaluate(`document.querySelectorAll('.sentence.is-evidence').length`)) >= 1);
     assert.ok((await page.evaluate(`document.querySelectorAll('.chain-item').length`)) >= 1);
+    // The dashed "evidence thread" must attach the sticky conclusion bar to the focused source sentence.
+    await waitFor(page, `(()=>{const n=document.querySelector('#evidenceThread .thread-node.is-active');if(!n)return false;const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');if(!s)return false;const sr=s.getBoundingClientRect();return Math.abs(+n.dataset.y-(sr.top+sr.height/2))<=1.5;})()`, 5000, "证据线未连接到当前依据句");
+    const thread = await page.evaluate(`(()=>{const svg=document.querySelector('#evidenceThread');const n=svg.querySelector('.thread-node.is-active');const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();const p=svg.querySelector('.thread-branch.is-active');return {count:+svg.dataset.threadCount,active:svg.dataset.threadActive,nodeRef:n.dataset.ref,nodeX:+n.dataset.x,nodeY:+n.dataset.y,sentX:Math.round(sr.left+1),sentY:Math.round(sr.top+sr.height/2),dash:getComputedStyle(p).strokeDasharray,pe:getComputedStyle(svg).pointerEvents,rails:svg.querySelectorAll('.thread-rail').length};})()`);
+    assert.equal(thread.active, jump.ref, "证据线应对应当前依据句");
+    assert.equal(thread.nodeRef, jump.ref, "当前依据句的端点应高亮");
+    assert.ok(Math.abs(thread.nodeX - thread.sentX) <= 1.5, `证据线端点 x 未对齐（node=${thread.nodeX}, sentence=${thread.sentX}）`);
+    assert.ok(Math.abs(thread.nodeY - thread.sentY) <= 1.5, `证据线端点 y 未对齐（node=${thread.nodeY}, sentence=${thread.sentY}）`);
+    assert.ok(/\d/.test(thread.dash) && thread.dash !== "none", "证据线应为虚线");
+    assert.equal(thread.pe, "none", "证据线不应拦截点击");
+    assert.ok(thread.count >= 1 && thread.rails >= 1, "证据线应至少连接一条依据句");
+    // Scrolling moves the sentence and the thread together.
+    const beforeScroll = await page.evaluate(`(()=>{const n=document.querySelector('#evidenceThread .thread-node.is-active');const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();return {nodeY:+n.dataset.y,sentY:sr.top+sr.height/2,scrollY:scrollY};})()`);
+    await page.evaluate(`scrollBy(0, 30)`);
+    await page.sleep(350);
+    const afterScroll = await page.evaluate(`(()=>{const n=document.querySelector('#evidenceThread .thread-node.is-active');const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();return {nodeY:+n.dataset.y,sentY:sr.top+sr.height/2,scrollY:scrollY};})()`);
+    assert.ok(Math.abs(afterScroll.nodeY - afterScroll.sentY) <= 1.5, "滚动后证据线未跟随依据句");
+    assert.ok(Math.abs((beforeScroll.nodeY - afterScroll.nodeY) - (afterScroll.scrollY - beforeScroll.scrollY)) <= 2, "证据线位移与页面滚动不一致");
     // The sticky context bar keeps the active conclusion and its reference switches visible in the original.
     const ctx = await page.evaluate(`({hidden:document.querySelector('#paperContext').hidden,refs:[...document.querySelectorAll('.context-ref')].map(x=>x.innerText),text:document.querySelector('#paperContextText').innerText,current:document.querySelector('.context-ref.is-current')?.innerText||'',idx:document.querySelector('#paperContextIndex').innerText})`);
     assert.equal(ctx.hidden, false, "原文区应显示当前结论上下文条");
@@ -184,10 +201,14 @@ async function main() {
     await page.evaluate(`document.querySelectorAll('.context-ref')[1].click()`);
     await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el||el.dataset.ref==='${jump.ref}')return false;const r=el.getBoundingClientRect();return r.top>=94&&r.top<innerHeight-80;})()`, 6000, "点击上下文条的依据句编号后未定位到该原句");
     assert.equal(await page.evaluate(`document.querySelector('.context-ref.is-current')?.innerText`), ctx.refs[1], "切换依据后上下文条应更新当前句");
+    await waitFor(page, `(()=>{const svg=document.querySelector('#evidenceThread');const n=svg.querySelector('.thread-node.is-active');if(!n||n.dataset.ref!==${JSON.stringify(ctx.refs[1])})return false;const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();return Math.abs(+n.dataset.y-(sr.top+sr.height/2))<=1.5;})()`, 5000, "切换依据后证据线未更新到新的依据句");
     await waitScrollSettle(page);
     await page.evaluate(`document.querySelector('.paper-context-back').click()`);
     await waitFor(page, `(()=>{const r=document.querySelector('#conclusionsSection').getBoundingClientRect();return r.top>=0&&r.top<innerHeight-240;})()`, 6000, "“回到证据链”未返回证据链区块");
     await waitScrollSettle(page);
+    await page.evaluate(`document.documentElement.style.scrollBehavior='auto'; scrollTo(0, 0)`);
+    await page.sleep(250);
+    await waitFor(page, `(document.querySelector('#evidenceThread').dataset.threadCount || '0') === '0' || !document.querySelector('#evidenceThread .thread-node')`, 4000, "离开原文区后证据线应清理");
     await page.evaluate(`document.querySelector('.citem .ref-chip').dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))`);
     await page.sleep(160);
     assert.equal(await page.evaluate(`document.querySelector('#citePopover').hidden`), false);
@@ -212,9 +233,16 @@ async function main() {
     const mobileJump = await page.evaluate(`(()=>{const el=document.querySelector('#papers .sentence.is-focus');const r=el.getBoundingClientRect();return {ref:el.dataset.ref,top:Math.round(r.top),h:innerHeight,focus:document.activeElement===el};})()`);
     assert.ok(mobileJump.top >= 94 && mobileJump.top < mobileJump.h - 80, `移动端依据句未进入视口（top=${mobileJump.top}, viewport=${mobileJump.h}）`);
     assert.equal(mobileJump.focus, true, "移动端点击结论后应把焦点放到首个依据句");
+    await waitFor(page, `(()=>{const svg=document.querySelector('#evidenceThread');const n=svg.querySelector('.thread-node.is-active');if(!n)return false;const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();return Math.abs(+n.dataset.y-(sr.top+sr.height/2))<=1.5;})()`, 5000, "移动端证据线未连接到当前依据句");
+    const mobileThread = await page.evaluate(`(()=>{const svg=document.querySelector('#evidenceThread');const n=svg.querySelector('.thread-node.is-active');const s=document.querySelector('#papers .sentence[data-ref="'+n.dataset.ref+'"]');const sr=s.getBoundingClientRect();return {ref:n.dataset.ref,nodeX:+n.dataset.x,nodeY:+n.dataset.y,sentX:Math.round(sr.left+1),sentY:Math.round(sr.top+sr.height/2),pe:getComputedStyle(svg).pointerEvents,rails:svg.querySelectorAll('.thread-rail').length,sw:document.documentElement.scrollWidth,iw:innerWidth};})()`);
+    assert.equal(mobileThread.ref, mobileJump.ref, "移动端证据线应指向当前依据句");
+    assert.ok(Math.abs(mobileThread.nodeX - mobileThread.sentX) <= 1.5 && Math.abs(mobileThread.nodeY - mobileThread.sentY) <= 1.5, "移动端证据线端点未对齐");
+    assert.equal(mobileThread.pe, "none");
+    assert.ok(mobileThread.rails >= 1);
+    assert.ok(mobileThread.sw <= mobileThread.iw, "移动端证据线导致横向溢出");
     await page.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
     await page.sleep(200);
-    pass(`证据链直达原文（位置 ${jump.ref}、上下文条可切换依据并回到证据链；390px 同样生效）、引用悬停、手动批注：无依据结论明确标红且评分 0`);
+    pass(`证据链直达原文（位置 ${jump.ref}、上下文条切换依据并回到证据链）、虚线证据线（对齐/虚线/不拦点击/滚动跟随；390px 同样生效）、引用悬停、手动批注：无依据结论明确标红且评分 0`);
 
     await page.evaluate(`(()=>{const el=document.querySelector('#searchInput'); el.value='attention'; el.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     assert.ok((await page.evaluate(`document.querySelectorAll('#papers mark.search-hit').length`)) >= 1);

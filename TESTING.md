@@ -23,7 +23,7 @@ BROWSER_PATH=/usr/bin/google-chrome npm run test:online
 npm run build            # 先重建 index.html；npm test 会自动先执行
 npm test                 # 离线确定性 E2E（15 项）
 npm run test:online      # 真实 arXiv + OpenAlex + Google 翻译 + Jina 兜底 E2E（9 项）
-npm run docs:screenshots # 重新生成 docs/screenshots 里的 6 张截图
+npm run docs:screenshots # 重新生成 docs/screenshots 里的 7 张截图
 ```
 
 `npm test` 启动一个临时 headless 浏览器，使用独立临时 profile，并通过 `--host-resolver-rules` 阻断外部域名解析（保留 `127.0.0.1` 和正在测试的本地 mock）。因此离线测试不需要网络，也不会读写你日常浏览器的存储。
@@ -54,7 +54,7 @@ tests/
 | 04 | 编辑台 | 标题、出处、摘要原样带入 |
 | 05 | 本地 PDF | 两篇合成 PDF 离线解析；标题、摘要、页内全文正确；打开全文 ≥ 3 段 |
 | 06 | 移动端工具栏与“更多”菜单 | 工具栏高 ≤ 112px（实测 100px）、恰好 4 个首层入口；菜单可开合，状态标签隐藏 |
-| 07 | 直达原文 / 上下文条 / 引用 / 手动批注 | 点击结论后滚动并聚焦首个依据句；断言 `document.activeElement`；上下文条显示当前结论与全部依据，点击另一依据可切换并聚焦；点“回到证据链”返回；390px 重复直达断言；hover 弹窗；无依据结论标红且评分 0 |
+| 07 | 直达原文 / 虚线证据线 / 上下文条 / 引用 / 手动批注 | 点击结论后滚动并聚焦首个依据句；断言 `document.activeElement`；上下文条显示当前结论与全部依据，点击另一依据可切换并聚焦；**证据线**当前节点与依据句 `left+1`、垂直中心偏差 ≤1.5px，`stroke-dasharray` 为虚线，覆盖层 `pointer-events:none`，滚动 30px 后节点与句子同步移动，切换 A9→B2 后活动节点更新，回到证据链并滚到顶部后证据线清理，390px 下同样对齐且无横向溢出；点“回到证据链”返回；hover 弹窗；无依据结论标红且评分 0 |
 | 08 | 搜索 | 命中以 `<mark>` 标出，清空恢复 |
 | 09 | API Key 分析 | Key 存本地；mock 返回的无效引用被剔除；4 条结论、2 个术语、AI 总结 |
 | 10 | AI 翻译 | 逐句译文数量对齐；卡片出现“AI 译文” |
@@ -80,7 +80,7 @@ tests/
 
 ## 设计规则审计（脚本 + 截图）
 
-v7.0 的设计系统与实测值见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)。除功能 E2E 外，本轮用只读脚本和真实浏览器做了以下核对：
+v7.1 的设计系统与实测值见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)。除功能 E2E 外，本轮用只读脚本和真实浏览器做了以下核对：
 
 | 规则 | 实测 |
 | --- | --- |
@@ -92,29 +92,33 @@ v7.0 的设计系统与实测值见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.m
 | 单色线性图标 | 模板与 JS 中无 emoji、无 `＋ × ▾ ↗ ✓ →` 功能图标；全部为 24 viewBox、1.75 描边、`currentColor` 的内联 SVG；`×` 仅作为标题/计数中的乘号出现 |
 | 无 hover 放大 | `@media(hover:hover)` 内无 `transform` / `scale` / `translate`；仅背景、文字、边框色变化；spinner 旋转、菜单箭头开合旋转、toast 居中定位属于状态/定位，不是 hover 放大 |
 | 证据链直达原文 | 桌面点击结论落点 top≈126px（工具栏 54 + 上下文条 38 + 间距），焦点在依据句；390px 落点 top≈199px（工具栏 100 + 上下文条 65 + 间距）；640px 边界同样不遮挡 |
+| 虚线证据线 | 桌面临界 A9：rail x=152、节点 (158, 210) 与句子 (158, 210) 对齐；切到 B2 后节点 (742, 175) 与句子对齐，A9 保留为淡虚线；滚动 30px 节点随句子同步移动（偏差 ≤1.5px）；切换 1100 / 768 / 390px 视口与 CDP page scale 1.25 后端点偏差 ≤0.4px；覆盖层 `pointer-events:none`；打印/弹窗/离开原文时隐藏或清理；390px 无横向溢出 |
 | 证据链首屏 | 1440×1000：标题顶 473、检查器 543、首条原句 664；390×844：标题 595、面板 660、结论正文 702、首个依据编号 802 |
 | 对比度 | 浅色正文/二级/三级文字对表面 15.9 / 8.6 / 5.3；深色 14.2 / 9.9 / 6.3；accent 对表面 6.0（浅）/ 7.3（深）；表单边缘 3.2（浅）/ 3.3（深） |
 | 无障碍状态 | focus-visible 2px 即时显示；搜索补 `aria-label="搜索摘要中的词"`；当前上下文依据带 `aria-current="true"`；按钮 label 不换行；上下文条手机端换行 |
 
 ## 最近一次验证
 
-- 时间：2026-12-28（Asia/Shanghai），v7.0
+- 时间：2026-12-28（Asia/Shanghai），v7.1
 - 环境：Windows，Microsoft Edge 159.0.4402.78，Node v24.18.0
 - `npm test`：**15/15 通过**（离线）
 - `npm run test:online`：**9/9 通过**
 - 真实浏览器视口巡检：320 / 360 / 390 / 640 / 641 / 768 / 900 / 1024 / 1280 / 1440 / 1920 宽度均无页面级横向滚动；对比表在自身容器内横向滚动；320px 极小屏证据链标题位于首屏下方（可接受），390×844 起证据内容进入首屏。
 - 分享 / 历史 / 打印 / 深色 / 移动端菜单均通过 E2E；打印关闭背景图形输出有效 PDF（E2E 场景约 240 KB；示例首屏独立打印为 5 页、约 430 KB，证据链在原文前）。
-- 文档截图由 `npm run docs:screenshots` 生成：`desktop.png`、`evidence.png`、`jump.png`（点击结论后的原文落点 + 上下文条）、`mobile.png`、`mobile-toolbar.png`、`dark.png`。
-- GitHub Pages 已更新到 **v7.0**（页面含 `Paper Comparator v7.0`、`paper-context` 与松绿令牌）。真实在线版 1440×1000 实测：证据链标题 y≈473、检查器 y≈543、首条原句 y≈664；点击结论后 A9 落点 y≈126 且 `document.activeElement` 为该句；上下文条切到 B2 后 `aria-current="true"`；点“回到证据链”后 hash 为 `#conclusionsSection`、标题顶 y≈68；网页模式分享生成 `https://circleoing.github.io/paper-compare/#v=...`，新页面恢复 2 篇、10 条结论，0 个未捕获异常。
+- 文档截图由 `npm run docs:screenshots` 生成（7 张）：`desktop.png`、`evidence.png`、`jump.png`（桌面点击结论后的原文落点 + 上下文条 + 虚线证据线）、`mobile.png`、`mobile-jump.png`（手机端证据线）、`mobile-toolbar.png`、`dark.png`。
+- 证据线专项巡检：1440→1100→768→390 重排后节点与句子偏差 ≤0.4px；滚动 +120px 后仍对齐；CDP page scale 1.25 下对齐；深色主题下由 CSS 变量更新；无未捕获异常。
+- GitHub Pages 与在线证据线的复核结果在 v7.1 推送后补写于此。
 
 ## 已知测试边界
 
 - 在线测试依赖第三方接口；接口限流、服务故障或网络限制会导致它失败。这是对真实运行的观测，不是被 mock 掩盖的假通过。
 - 备用翻译端点、Jina Reader、翻译主端点都属于公共非官方服务，测试只覆盖本轮验证时的可用性。
 - 离线测试使用合成 PDF 与本地 mock AI；真实论文 PDF 和真实 LLM 语义质量需按手动清单复核。
-- 视觉/审美不能靠断言完全覆盖。v7 的断言覆盖“证据链位于原文前 + 进入首屏 + 点击落点与焦点 + 上下文条切换”，硬规则覆盖浏览器计算样式与静态扫描；但“是否好看、是否还有 AI 味”最终仍由截图评审与用户判断，不能由测试通过推出。
+- 视觉/审美不能靠断言完全覆盖。v7.1 的断言覆盖“证据链位于原文前 + 进入首屏 + 点击落点与焦点 + 上下文条切换 + 证据线端点对齐/虚线/滚动跟随/切换/清理/手机端”，硬规则覆盖浏览器计算样式与静态扫描；但“是否好看、证据线是否足够美观”最终仍由截图评审与用户判断，不能由测试通过推出。
 - 触控尺寸：主控件为 36/40px（h-9/h-10），入稿 Tab 44px，移动端工具栏 40px；依据 chip、ref chip、上下文返回链接属于紧凑标签/文字链接，未达到 44px 触控推荐值。
 - 只在 Windows + Edge 159 的桌面与模拟手机视口下验收；Safari、Firefox、iOS/Android 真机未逐项检查。
+- 证据线只在 sticky 上下文条可见时绘制，且只连接该条下方的依据句；位于 sticky 条上方的其他依据（例如先落到 A9 时的 B2）不会画向上的线，需通过上下文条 chip 切换；这是有意的几何取舍，不是漏画。
+- 双指缩放只做了 CDP page scale 1.25 的模拟；iOS Safari / Android 真机上的固定层与 visualViewport 行为尚未人工复核。
 
 ## 发布前人工复核清单
 

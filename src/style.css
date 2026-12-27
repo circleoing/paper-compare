@@ -1,4 +1,4 @@
-/* Paper Comparator · v7.0 — a quiet research workbench.
+/* Paper Comparator · v7.1 — a quiet research workbench.
    Neutral grey-green surfaces, one muted accent, 1px hairlines, no shadows, no hover transforms.
    Design system & sources: docs/DESIGN-SYSTEM.md. */
 :root{
@@ -193,6 +193,19 @@ textarea{resize:vertical}
 .context-ref.is-current{border-color:var(--accent);background:var(--accent);color:var(--surface)}
 .context-none{color:var(--ink-3);font-size:11.5px;white-space:nowrap}
 .paper-context-back{flex:0 0 auto;color:var(--accent-ink);font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--accent-border);text-underline-offset:3px}
+
+/* Dashed evidence threads: from the sticky conclusion bar down the card gutter to each source sentence. */
+.evidence-thread{position:fixed;inset:0;z-index:40;width:100%;height:100%;overflow:visible;pointer-events:none}
+.evidence-thread path{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 5;opacity:.38}
+.evidence-thread path.is-active{stroke-width:2.1;stroke-dasharray:7 4;opacity:1}
+.evidence-thread .thread-port{fill:var(--accent);stroke:var(--surface);stroke-width:1.5;opacity:.6}
+.evidence-thread .thread-port.is-active{opacity:1}
+.evidence-thread .thread-ring{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+.evidence-thread .thread-dot{fill:var(--accent)}
+.evidence-thread .thread-node:not(.is-active) .thread-ring{opacity:.7}
+.evidence-thread .thread-node:not(.is-active) .thread-dot{opacity:.55}
+.evidence-thread .thread-node.is-active .thread-ring{stroke-width:2}
+body.modal-open .evidence-thread{display:none}
 .analysis-strip{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--border);color:var(--ink-3);font-size:12px;line-height:1.6}
 .analysis-strip b{color:var(--ink-2);font-weight:500}
 .analysis-strip .strip-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -612,7 +625,7 @@ thead th:first-child{position:sticky;left:0;z-index:2;background:var(--surface)}
   html{font-size:10pt}
   body{background:var(--surface)!important;color:var(--ink)!important;font-size:9.5pt}
   .wrap{width:100%;max-width:none;padding:0}
-  .skip-link,.intake,.toolbar,.noprint,.toast,.cite-popover,dialog,.status-actions,.analysis-strip .strip-action,.term-list,.ft-btn,.btn,.text-btn,.status-close,.modal-close,.secret-toggle,.workspace-links,.toolbar-links{display:none!important}
+  .skip-link,.intake,.toolbar,.noprint,.toast,.cite-popover,dialog,.status-actions,.analysis-strip .strip-action,.term-list,.ft-btn,.btn,.text-btn,.status-close,.modal-close,.secret-toggle,.workspace-links,.toolbar-links,.evidence-thread{display:none!important}
   .topbar{min-height:0;padding:0 0 6px;border-bottom:1px solid var(--ink)}
   .brand-mark{flex-basis:18px;width:18px;height:18px}
   .brand-word b{font-size:9pt}

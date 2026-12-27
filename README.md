@@ -2,21 +2,21 @@
 
 > 把 2–5 篇真实论文放在一起；先看结论与逐句证据，再点回原文核对。
 
-一个**单文件、可直接打开**的论文对比工作台。证据链排在工作区最前；**点一条结论会直接滚到原文里的依据句**，原文顶部有一条 sticky 上下文条，显示当前结论、可切换依据句并回到证据链。视觉按“研究工具界面”重做：灰绿阶、单一松绿强调色、1px 发丝边框、无阴影、无渐变、无衬线系统字、36/40px 紧凑控件、一套单色线性图标。
+一个**单文件、可直接打开**的论文对比工作台。证据链排在工作区最前；**点一条结论会直接滚到原文里的依据句**，原文顶部有一条 sticky 上下文条，并用一条**动态虚线（证据线）**从当前结论一路连到原文依据句。视觉按“研究工具界面”重做：灰绿阶、单一松绿强调色、1px 发丝边框、无阴影、无渐变、无衬线系统字、36/40px 紧凑控件、一套单色线性图标。
 
-当前版本：**v7.0**（更新记录见 [CHANGELOG.md](CHANGELOG.md)；设计系统与调研来源见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)）
+当前版本：**v7.1**（更新记录见 [CHANGELOG.md](CHANGELOG.md)；设计系统与调研来源见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)）
 
 **在线访问**：<https://circleoing.github.io/paper-compare/> · **GitHub**：<https://github.com/circleoing/paper-compare>
 
 ![桌面端首屏](docs/screenshots/desktop.png)
 
-| 证据链 | 点结论 → 直达原文句 |
-| --- | --- |
-| ![证据链与逐句依据](docs/screenshots/evidence.png) | ![点击结论后滚动到原文句，上下文条可切换依据并回到证据链](docs/screenshots/jump.png) |
-
-| 手机首屏 | 手机工具栏与“更多”菜单 | 深色主题 |
+| 证据链 | 点结论 → 直达原文句（虚线证据线） | 深色主题 |
 | --- | --- | --- |
-| ![移动端](docs/screenshots/mobile.png) | ![移动端工具栏](docs/screenshots/mobile-toolbar.png) | ![深色主题](docs/screenshots/dark.png) |
+| ![证据链与逐句依据](docs/screenshots/evidence.png) | ![点击结论后滚动到原文句，虚线从当前结论条连到依据句，上下文条可切换依据并回到证据链](docs/screenshots/jump.png) | ![深色主题](docs/screenshots/dark.png) |
+
+| 手机首屏 | 手机上点结论：虚线继续跟随 | 手机工具栏与“更多”菜单 |
+| --- | --- | --- |
+| ![移动端](docs/screenshots/mobile.png) | ![手机端点击结论后的虚线证据线](docs/screenshots/mobile-jump.png) | ![移动端工具栏](docs/screenshots/mobile-toolbar.png) |
 
 ## 直接使用
 
@@ -35,6 +35,7 @@
 - **开放获取全文**：依次尝试 Europe PMC XML、arXiv HTML / PDF、OpenAlex / Semantic Scholar 的 OA PDF 与开放获取页面。没有 OA 全文时明确标“仅摘要”，不编造全文。
 - **逐句翻译**：自动逐句翻译、本地缓存、三并发；主端点被限流或不可用时自动切换备用端点。请求失败、部分完成都有占位、状态和重试按钮。
 - **证据链优先，点结论直达原文句**：证据链位于原文、对比表和术语表之前；构建或 AI 分析后页面会自动定位到这里。1440×1000 下，证据链标题顶部 y≈473、检查器 y≈543、首条英文依据句 y≈664；390×844 下，证据链标题 y≈595、结论正文 y≈702、首个依据编号 y≈802，首屏已能看到证据内容。点击任意结论会更新检查器、高亮全部依据句，并滚动到**首个依据句**且把焦点放上去；原文区顶部出现 sticky 上下文条，显示“当前结论 02 / 10 + 结论摘要 + A9/B2 依据切换 + 回到证据链”。桌面与手机都生效；AI 分析和手动批注不会额外跳走。
+- **虚线证据线（核心亮点）**：点击结论后，一条松绿虚线从 sticky“当前结论”条的底部端口垂下，沿论文卡片左侧留白进入当前依据句，以圆环节点收束；其他依据句用更淡的虚线继续连接，切换 A9/B2 时高亮线实时迁移。证据线是固定的 SVG 覆盖层，坐标在滚动、浏览器缩放、窗口 resize 与 `visualViewport` 变化时实时重算，桌面与手机同效；`pointer-events:none` 不拦截点击，打印隐藏；原文句滚到上下文条上方时对应端点自动收起。
 - **引用超链接**：所有依据句编号是真实链接；悬停显示“哪篇论文、哪一句”，点击打开论文页面；没有外部地址时点击回到原句。
 - **一句话总结**：AI 生成、原文摘录（本地规则）或人工示例，三种来源在界面上明确区分。
 - **对比表**：摘要句数、摘要词数、关键数字、高频术语、共同术语、文献标识；未报告的值明确标注。
@@ -111,7 +112,7 @@ BROWSER_PATH=/usr/bin/google-chrome npm test
 
 - 自动化测试说明与最近一次验证记录见 [TESTING.md](TESTING.md)。
 - 质量自评、扣分项与迭代记录见 [docs/QUALITY.md](docs/QUALITY.md)。
-- 自动化覆盖：**离线 15 项 + 在线 9 项**。包括证据链优先（位置与首屏可见）、点结论直达原文句与焦点、上下文条切换依据并回到证据链（桌面 + 390px）、初始示例、移动端布局与紧凑工具栏、编辑台、真实/合成 PDF、API Key 分析与无效引用、AI 翻译、引用悬停、搜索、分享恢复、历史删除、打印 PDF、真实 arXiv 抓取、翻译兜底、元数据兜底、本地分享限制说明。
+- 自动化覆盖：**离线 15 项 + 在线 9 项**。包括证据链优先（位置与首屏可见）、点结论直达原文句与焦点、虚线证据线（端点对齐 / 虚线 / 不拦点击 / 滚动跟随 / 切换依据 / 离开清理 / 390px 对齐）、上下文条切换依据并回到证据链（桌面 + 390px）、初始示例、移动端布局与紧凑工具栏、编辑台、真实/合成 PDF、API Key 分析与无效引用、AI 翻译、引用悬停、搜索、分享恢复、历史删除、打印 PDF、真实 arXiv 抓取、翻译兜底、元数据兜底、本地分享限制说明。
 
 ## 隐私与第三方请求
 
@@ -133,7 +134,9 @@ BROWSER_PATH=/usr/bin/google-chrome npm test
 - **剪贴板**：无头自动化环境无法可靠验证真实剪贴板写入；若自动复制失败，界面会选中链接并提示按 Ctrl+C。链接生成与恢复已验证。
 - **移动端添加论文区仍整块展开**：证据链已进入 390×844 首屏，但入稿表单占据上半屏；本轮没有默认折叠成一行，以免把核心入口藏起来。
 - **编辑器仍是长表单**：2 篇以上时需要内部滚动，尚未按论文折叠或分 Tab。
-- **视觉验收以你的尺度为准**：v7 的独立评审为 7.6（刚过 7.5），自评为 7.5；这不是你的评分。完整评分历史与剩余扣分见 [docs/QUALITY.md](docs/QUALITY.md)。
+- **视觉验收以你的尺度为准**：v7.0 独立评审 7.6、自评 7.5；加入虚线证据线后的 v7.1 独立评审为 7.8、自评 7.6；都不是你的评分。完整评分历史与剩余扣分见 [docs/QUALITY.md](docs/QUALITY.md)。
+- **证据线的边界**：只画从当前“结论条”向下的可见依据句；如果另一条依据句在 sticky 条上方（例如 A9 已滚到顶部、B2 在其上方），它不会画一条向上的线——该依据仍保留在上下文条的 chip 中，可点击切换。多条依据同屏时，非当前依据线明显更淡；原文离开上下文条视野时证据线自动收起。
+- **缩放验收范围**：已验证窗口 resize（1440→1100→768→390）、滚动、切换依据/主题与 CDP page scale 1.25；未在 iOS Safari / Android 真机做双指缩放验收。
 
 ## 设计说明与致谢
 
@@ -143,7 +146,7 @@ BROWSER_PATH=/usr/bin/google-chrome npm test
 - **组件规范**：[shadcn/ui](https://ui.shadcn.com/docs/theming) 的 h-9/h-10 控件高度、完整状态与语义令牌；[21st.dev 质量规范](https://help.21st.dev/publishing/quality-guidelines) 的状态一致性、主题与可访问性；[v0 Design Systems](https://v0.app/docs/design-systems-2)、[Geist](https://vercel.com/geist/introduction) 与 [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) 的 4px 网格、紧凑半径与边框只画一次。
 - **产品布局**：[Linear](https://linear.app/now/behind-the-latest-design-refresh) 的“不争夺注意力、结构靠层级被感知”；[Notion](https://www.notion.com/) 的安静内容区；[Readwise Reader](https://readwise.io/read) 的“证据/高亮与来源文档联动”。
 
-v7.0 明确放弃：奶油纸、展示衬线、锈橙/陶土强调、深色锚点卡、编号章节、eyebrow、大写等宽标签、宽软阴影、渐变光晕、emoji 图标和 hover 放大。保留并强化的是证据琥珀高亮、浅色选中态与单绿强调。v5/v6 的 4/10 反馈、v6 的 7.6/7.9 自评/评审如何在 v7 被推翻，都如实记在 [docs/QUALITY.md](docs/QUALITY.md)。
+v7.0–v7.1 明确放弃：奶油纸、展示衬线、锈橙/陶土强调、深色锚点卡、编号章节、eyebrow、大写等宽标签、宽软阴影、渐变光晕、emoji 图标和 hover 放大。保留并强化的是证据琥珀高亮、松绿虚线证据线、浅色选中态与单绿强调。v5/v6 的 4/10 反馈、v6 的 7.6/7.9 自评/评审如何在 v7 被推翻，都如实记在 [docs/QUALITY.md](docs/QUALITY.md)。
 
 PDF 解析使用 [Mozilla pdf.js](https://github.com/mozilla/pdf.js) 3.11.174（Apache-2.0）。许可证与第三方说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

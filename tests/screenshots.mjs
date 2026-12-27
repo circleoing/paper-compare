@@ -31,6 +31,7 @@ try {
   // Click the second conclusion: land on its first source sentence with the context bar visible.
   await page.evaluate(`document.querySelectorAll('[data-activate]')[1].click()`);
   await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=100 && r.top<innerHeight-80;})()`, 6000);
+  await waitFor(page, `!!document.querySelector('#evidenceThread .thread-node.is-active')`, 4000);
   await page.sleep(350);
   await shot("jump.png");
 
@@ -49,6 +50,13 @@ try {
   await page.evaluate(`document.querySelector('.menu-trigger').click()`);
   await page.sleep(180);
   await shot("mobile-toolbar.png");
+  await page.evaluate(`document.querySelector('.menu-trigger').click(); document.documentElement.style.scrollBehavior='auto'; scrollTo(0, document.querySelector('#conclusionsSection').getBoundingClientRect().top + scrollY - 112);`);
+  await page.sleep(200);
+  await page.evaluate(`document.querySelectorAll('[data-activate]')[1].click()`);
+  await waitFor(page, `(()=>{const el=document.querySelector('#papers .sentence.is-focus');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=94 && r.top<innerHeight-80;})()`, 6000);
+  await waitFor(page, `!!document.querySelector('#evidenceThread .thread-node.is-active')`, 4000);
+  await page.sleep(350);
+  await shot("mobile-jump.png");
   console.log("screenshots written to docs/screenshots");
 } finally {
   page.close();

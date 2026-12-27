@@ -9,7 +9,7 @@
 <meta property="og:description" content="把 2–5 篇真实论文放在同一张桌上：逐句证据链、开放获取全文、中英对照与可核对结论。">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxYzIwMWQiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSIyNCIgaGVpZ2h0PSIzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjJmNGYxIiBzdHJva2Utd2lkdGg9IjMuNSIvPjxyZWN0IHg9IjI2IiB5PSIxOCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjM2IiBmaWxsPSIjMWMyMDFkIiBzdHJva2U9IiNmMmY0ZjEiIHN0cm9rZS13aWR0aD0iMy41Ii8+PGNpcmNsZSBjeD0iNTEiIGN5PSIxMyIgcj0iNiIgZmlsbD0iIzdmYjc5YyIvPjwvc3ZnPg==">
 <title>论文摘要对比工具 · 先看证据，再读论文</title>
-<style>/* Paper Comparator · v7.0 — a quiet research workbench.
+<style>/* Paper Comparator · v7.1 — a quiet research workbench.
    Neutral grey-green surfaces, one muted accent, 1px hairlines, no shadows, no hover transforms.
    Design system & sources: docs/DESIGN-SYSTEM.md. */
 :root{
@@ -204,6 +204,19 @@ textarea{resize:vertical}
 .context-ref.is-current{border-color:var(--accent);background:var(--accent);color:var(--surface)}
 .context-none{color:var(--ink-3);font-size:11.5px;white-space:nowrap}
 .paper-context-back{flex:0 0 auto;color:var(--accent-ink);font-weight:500;white-space:nowrap;text-decoration:underline;text-decoration-color:var(--accent-border);text-underline-offset:3px}
+
+/* Dashed evidence threads: from the sticky conclusion bar down the card gutter to each source sentence. */
+.evidence-thread{position:fixed;inset:0;z-index:40;width:100%;height:100%;overflow:visible;pointer-events:none}
+.evidence-thread path{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:3 5;opacity:.38}
+.evidence-thread path.is-active{stroke-width:2.1;stroke-dasharray:7 4;opacity:1}
+.evidence-thread .thread-port{fill:var(--accent);stroke:var(--surface);stroke-width:1.5;opacity:.6}
+.evidence-thread .thread-port.is-active{opacity:1}
+.evidence-thread .thread-ring{fill:var(--surface);stroke:var(--accent);stroke-width:1.5}
+.evidence-thread .thread-dot{fill:var(--accent)}
+.evidence-thread .thread-node:not(.is-active) .thread-ring{opacity:.7}
+.evidence-thread .thread-node:not(.is-active) .thread-dot{opacity:.55}
+.evidence-thread .thread-node.is-active .thread-ring{stroke-width:2}
+body.modal-open .evidence-thread{display:none}
 .analysis-strip{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--border);color:var(--ink-3);font-size:12px;line-height:1.6}
 .analysis-strip b{color:var(--ink-2);font-weight:500}
 .analysis-strip .strip-stat{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -623,7 +636,7 @@ thead th:first-child{position:sticky;left:0;z-index:2;background:var(--surface)}
   html{font-size:10pt}
   body{background:var(--surface)!important;color:var(--ink)!important;font-size:9.5pt}
   .wrap{width:100%;max-width:none;padding:0}
-  .skip-link,.intake,.toolbar,.noprint,.toast,.cite-popover,dialog,.status-actions,.analysis-strip .strip-action,.term-list,.ft-btn,.btn,.text-btn,.status-close,.modal-close,.secret-toggle,.workspace-links,.toolbar-links{display:none!important}
+  .skip-link,.intake,.toolbar,.noprint,.toast,.cite-popover,dialog,.status-actions,.analysis-strip .strip-action,.term-list,.ft-btn,.btn,.text-btn,.status-close,.modal-close,.secret-toggle,.workspace-links,.toolbar-links,.evidence-thread{display:none!important}
   .topbar{min-height:0;padding:0 0 6px;border-bottom:1px solid var(--ink)}
   .brand-mark{flex-basis:18px;width:18px;height:18px}
   .brand-word b{font-size:9pt}
@@ -857,11 +870,13 @@ thead th:first-child{position:sticky;left:0;z-index:2;background:var(--surface)}
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon-base">
-      <span class="colophon-brand"><span class="colophon-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="4" width="9.5" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="9.5" y="6.5" width="10" height="14" rx="1" fill="var(--canvas)" stroke="currentColor" stroke-width="1.75"/><circle cx="19.5" cy="4.5" r="2.2" fill="var(--accent)"/></svg></span>Paper Comparator v7.0</span>
+      <span class="colophon-brand"><span class="colophon-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="4" width="9.5" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.75"/><rect x="9.5" y="6.5" width="10" height="14" rx="1" fill="var(--canvas)" stroke="currentColor" stroke-width="1.75"/><circle cx="19.5" cy="4.5" r="2.2" fill="var(--accent)"/></svg></span>Paper Comparator v7.1</span>
       <span id="footerStamp">证据优先，不编造，可复核</span>
     </div>
   </div>
 </footer>
+
+<svg class="evidence-thread" id="evidenceThread" aria-hidden="true" focusable="false"></svg>
 
 <dialog class="modal" id="editorDialog" aria-labelledby="editorTitle">
   <form method="dialog" class="modal-card" id="editorForm">
@@ -2526,6 +2541,7 @@ function updateSentenceHighlights() {
     el.setAttribute("aria-pressed", String(focus));
   });
   renderPaperContext();
+  scheduleThreads();
 }
 /* Sticky context bar inside the original-text section: keeps the active conclusion,
    its reference switches and a way back to the evidence chain visible after the jump. */
@@ -2534,12 +2550,69 @@ function renderPaperContext() {
   const c = S.conclusions[S.active];
   if (!c || S.active < 0) { bar.hidden = true; return; }
   const refs = activeRefs();
+  const focusRef = S.focusedRef || refs[0] || "";
   bar.hidden = false;
   $("#paperContextIndex").textContent = `${String(S.active + 1).padStart(2, "0")} / ${String(S.conclusions.length).padStart(2, "0")}`;
   const text = $("#paperContextText"); text.textContent = c.text; text.title = c.text;
   $("#paperContextRefs").innerHTML = refs.length
-    ? refs.map(r => `<button type="button" class="context-ref${r === S.focusedRef ? " is-current" : ""}" data-context-ref="${esc(r)}"${r === S.focusedRef ? ' aria-current="true"' : ""} aria-label="定位原文句 ${esc(r)}">${esc(r)}</button>`).join("")
+    ? refs.map(r => `<button type="button" class="context-ref${r === focusRef ? " is-current" : ""}" data-context-ref="${esc(r)}"${r === focusRef ? ' aria-current="true"' : ""} aria-label="定位原文句 ${esc(r)}">${esc(r)}</button>`).join("")
     : `<span class="context-none">无原文依据</span>`;
+}
+/* Dashed evidence threads from the sticky conclusion bar to each source sentence.
+   The overlay lives in viewport coordinates and is recomputed on scroll / resize / zoom.
+   Lines run in the card's left padding, so they never cross the reading text. */
+let threadRaf = 0, threadTick = 0;
+function renderEvidenceThreads() {
+  const svg = $("#evidenceThread"); if (!svg) return;
+  const bar = $("#paperContext"), refs = activeRefs();
+  const clear = () => { if (svg.innerHTML) svg.innerHTML = ""; svg.dataset.threadCount = "0"; svg.dataset.threadActive = ""; };
+  if (!bar || bar.hidden || !refs.length || S.active < 0) { clear(); return; }
+  const br = bar.getBoundingClientRect();
+  if (br.width < 1 || br.height < 1 || br.bottom <= 0 || br.top >= innerHeight) { clear(); return; }
+  const focusRef = S.focusedRef || refs[0] || "";
+  const items = [];
+  for (const ref of refs) {
+    const el = $(`#papers .sentence[data-ref="${ref}"]`); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const y = Math.round(r.top + r.height / 2);
+    if (y < br.bottom + 8) continue;
+    items.push({ ref, y, railX: Math.round(r.left - 5), anchorX: Math.round(r.left + 1), visible: r.bottom > 0 && r.top < innerHeight });
+  }
+  if (!items.length) { clear(); return; }
+  const groups = new Map();
+  for (const it of items) { const g = groups.get(it.railX) || []; g.push(it); groups.set(it.railX, g); }
+  const startY = Math.round(br.bottom + 3);
+  let markup = "";
+  for (const [railX, list] of groups) {
+    list.sort((a, b) => a.y - b.y);
+    const lastY = list[list.length - 1].y;
+    const groupActive = list.some(x => x.ref === focusRef);
+    const activeTarget = list.find(x => x.ref === focusRef);
+    markup += `<g class="thread-rail${groupActive ? " has-active" : ""}" data-rail="${railX}">`;
+    markup += `<circle class="thread-port${groupActive ? " is-active" : ""}" cx="${railX}" cy="${startY}" r="2.4"></circle>`;
+    if (activeTarget) {
+      markup += `<path class="thread-trunk is-active" d="M ${railX} ${startY} V ${activeTarget.y}"></path>`;
+      if (lastY > activeTarget.y) markup += `<path class="thread-trunk" d="M ${railX} ${activeTarget.y} V ${lastY}"></path>`;
+    } else {
+      markup += `<path class="thread-trunk" d="M ${railX} ${startY} V ${lastY}"></path>`;
+    }
+    for (const t of list) {
+      const on = t.ref === focusRef;
+      markup += `<path class="thread-branch${on ? " is-active" : ""}" data-ref="${esc(t.ref)}" d="M ${railX} ${t.y - 7} Q ${railX} ${t.y} ${railX + 4} ${t.y} L ${t.anchorX} ${t.y}"></path>`;
+      markup += `<g class="thread-node${on ? " is-active" : ""}" data-ref="${esc(t.ref)}" data-x="${t.anchorX}" data-y="${t.y}" transform="translate(${t.anchorX} ${t.y})"><circle class="thread-ring" r="${on ? 4.6 : 3.3}"></circle><circle class="thread-dot" r="${on ? 2.3 : 1}"></circle></g>`;
+    }
+    markup += `</g>`;
+  }
+  svg.innerHTML = markup;
+  svg.dataset.threadCount = String(items.length);
+  svg.dataset.threadActive = focusRef;
+  svg.dataset.threadVisible = String(items.filter(x => x.visible).length);
+  svg.dataset.threadTick = String(++threadTick);
+}
+function scheduleThreads() {
+  if (threadRaf) return;
+  const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16));
+  threadRaf = raf(() => { threadRaf = 0; renderEvidenceThreads(); });
 }
 function updateTranslationStatusUI(paper) {
   if (!S.papers.includes(paper)) return;
@@ -2566,6 +2639,7 @@ function applySearch(count = true) {
     el.innerHTML = parts.map((part, i) => i % 2 ? (hits++, `<mark class="search-hit">${esc(part)}</mark>`) : esc(part)).join("");
   });
   if (count) $("#searchCount").textContent = q ? `${hits} 处` : "";
+  scheduleThreads();
 }
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -3413,8 +3487,24 @@ function bindGlobal() {
     } catch (err) { toast("分享链接无法恢复：" + err.message, "error"); }
   });
 }
+function bindEvidenceThread() {
+  const kick = () => scheduleThreads();
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", kick);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", kick);
+    window.visualViewport.addEventListener("scroll", kick);
+  }
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(kick);
+    for (const sel of ["#papers", "#paperContext", "#papersSection", ".toolbar"]) { const el = $(sel); if (el) ro.observe(el); }
+  }
+  window.addEventListener("load", kick);
+  if (document.fonts?.ready) document.fonts.ready.then(kick).catch(() => {});
+  kick();
+}
 async function boot() {
-  loadSettings(); loadTheme(); bindDialogs(); bindTabs(); bindIntake(); bindToolbar(); bindResultInteractions(); bindEditor(); bindSettings(); bindShareHistory(); bindGlobal();
+  loadSettings(); loadTheme(); bindDialogs(); bindTabs(); bindIntake(); bindToolbar(); bindResultInteractions(); bindEditor(); bindSettings(); bindShareHistory(); bindGlobal(); bindEvidenceThread();
   await restoreInitial();
   updateLinkHint();
   if (!location.hash) setTimeout(() => { if (!JOB.running) updateLinkHint(); }, 0);
