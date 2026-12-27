@@ -6,6 +6,8 @@
 
 当前版本：**v5.2**（更新记录见 [CHANGELOG.md](CHANGELOG.md)）
 
+**在线访问**：<https://circleoing.github.io/paper-compare/> · **GitHub**：<https://github.com/circleoing/paper-compare>
+
 ![桌面端首屏](docs/screenshots/desktop.png)
 
 | 证据链 | 手机首屏 | 手机工具栏与“更多”菜单 |
@@ -14,11 +16,12 @@
 
 ## 直接使用
 
+- **在线版**：<https://circleoing.github.io/paper-compare/>（已启用 GitHub Pages；从这里生成的分享链接可以直接发给别人）。
 - 双击仓库根目录的 [`index.html`](index.html) 即可打开。
 - 也可以放到任意静态服务器：`python -m http.server 8080`，再访问 `http://localhost:8080/`。
-- 准备发布到 GitHub 后，在仓库 **Settings → Pages** 选择从 `main` 分支根目录部署。访问地址为 `https://<你的用户名>.github.io/paper-compare/`。
+- 仓库的 GitHub Pages 从 `main` 分支根目录部署；更新 `index.html` 后会自动重新发布。
 
-> 这是一个纯前端工具，没有后端。对外分享链接请使用 **http(s) 托管后的地址**；如果直接双击本地文件打开，分享链接只在这台电脑上有效（详见“已知限制”）。
+> 这是一个纯前端工具，没有后端。对外分享链接请使用在线版 **https://circleoing.github.io/paper-compare/**；如果直接双击本地文件打开，分享弹窗会明确警告链接包含本机路径、不能跨电脑发送（详见“已知限制”）。
 
 ## 功能
 
@@ -112,7 +115,7 @@ BROWSER_PATH=/usr/bin/google-chrome npm test
 
 ## 已知限制
 
-- **本地文件的分享链接**只对装有同一文件的这台电脑有效，而且包含本机路径；界面会明确警告并把按钮改成“仍要复制本地链接”。部署到 http(s) 后才是真正可转发的链接。分享内容不含全文，接收方打开后需重新抓取或上传 PDF。
+- **本地文件的分享链接**只对装有同一文件的这台电脑有效，而且包含本机路径；界面会明确警告并把按钮改成“仍要复制本地链接”。要直接发给别人，请使用在线版 <https://circleoing.github.io/paper-compare/>，或部署到任意 http(s) 静态网站后再生成。分享内容不含全文，接收方打开后需重新抓取或上传 PDF。
 - **公开数据源不由本项目控制**：Semantic Scholar 常触发 429 / CORS；Europe PMC 全文 XML 可能需 20–30 秒；公开 CORS 中继不稳定。界面会标明失败原因，不会静默编造。
 - **没有摘要就无法自动对比**：若接口只返回标题元数据，需要手动粘贴摘要或上传 PDF。
 - **PDF 识别是启发式**：不做 OCR，限 40 MB / 120 页；标题与摘要可能识别错，识别完后请核对，用编辑台修正。

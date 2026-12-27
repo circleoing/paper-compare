@@ -28,6 +28,8 @@
 - 离线 E2E 扩充到 **14 项**，在线 E2E 扩充到 **8 项**；全部通过。
 - 新增 `tests/screenshots.mjs` 与 `docs/screenshots/mobile-toolbar.png`；README、TESTING、质量自评同步更新。
 - 保持零 npm 依赖；Node ≥ 22 + 本机 Edge/Chrome/Chromium 即可运行完整浏览器 E2E。
+- 已推送到 GitHub 并启用 GitHub Pages：<https://circleoing.github.io/paper-compare/>（从 `main` 根目录部署）。
+- 可选 GitHub Actions CI 模板保存在 `docs/github-actions-ci.yml`；由于推送用的 OAuth App 没有 `workflow` 权限，未直接激活。用有 `workflow` 权限的账号把它复制到 `.github/workflows/ci.yml` 即可启用。
 
 ## v5.1 — 2026-12-28
 
