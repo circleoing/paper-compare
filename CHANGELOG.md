@@ -25,6 +25,7 @@
 - 四张 README 截图重新生成：`desktop.png`（首屏含证据链）、`evidence.png`、`mobile.png`、`mobile-toolbar.png`。
 - 重写质量自评：明确记录用户 4/10 反馈、独立评审判 7.2/10 未达 7.5、后续修复与最终自评，不再沿用虚高的 8.6。
 - README 设计参考更新为 Linear、Notion、Readwise、Stripe Press、Radix Themes、Geist。
+- 已推送 GitHub，GitHub Pages 在线版更新为 v6.0；实测在线首屏几何一致，在线分享链接可恢复对照，无未捕获异常。
 
 ## v5.2 — 2026-12-28
 

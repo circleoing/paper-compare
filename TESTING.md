@@ -84,7 +84,7 @@ tests/
 - 环境：Windows，Microsoft Edge 159.0.4402.78，Node v24.18.0
 - `npm test`：**15/15 通过**（离线）
 - `npm run test:online`：**9/9 通过**
-- GitHub Pages 在线版 <https://circleoing.github.io/paper-compare/> 已上线，页面 HTTP 200；已在真实在线版验证：生成的分享链接为 `https://circleoing.github.io/paper-compare/#v=...`，在新页面打开可恢复 2 篇示例对照，页面无未捕获异常。
+- GitHub Pages 在线版 <https://circleoing.github.io/paper-compare/> 已更新到 v6.0：页面包含 “A quiet desk for papers / 先看证据，再读论文”，HTTP 200；在真实在线版 1440×1000 下实测证据链标题 y≈571、检查器 y≈643、首条依据句 y≈798；生成的分享链接为 `https://circleoing.github.io/paper-compare/#v=...`，在新页面打开可恢复 2 篇、10 条结论，无未捕获异常。
 - 额外的运行时验证：
   - 本地真实 arXiv PDF（15 / 16 页）→ 标题、7 / 5 句摘要与全文正确提取。
   - AlphaFold 示例 Europe PMC 全文 → 74 段、26 个标题、约 4.5 万字。
