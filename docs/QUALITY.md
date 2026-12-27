@@ -135,7 +135,7 @@
 - 硬规则审计：计算样式无纯黑/纯白背景、无 `box-shadow`、无渐变、hover 块无 transform/scale、控件 36/40、菜单 36、移动按钮 40、入稿 Tab 44；`aria-label`/`aria-current`；详见 `TESTING.md`。
 - 截图 6 张由 `npm run docs:screenshots` 生成；`jump.png` 直接展示点击结论后的原文落点与上下文条。
 - 打印：关闭背景图形输出有效 PDF（E2E 场景约 240 KB；示例首屏独立打印为 5 页、约 430 KB；证据链排在原文前）。
-- 在线版：GitHub Pages 推送与分享链接复核结果见 [TESTING.md](../TESTING.md)。
+- 已推送到 GitHub，Pages 上线 **v7.0**；在真实在线版验证：证据链几何与本地一致（标题 473 / 检查器 543 / 首条原句 664）；点击结论后 A9 落点 126px、焦点在该句；上下文条切到 B2 且 `aria-current="true"`；“回到证据链”返回 `#conclusionsSection`（标题顶 68）；网页分享链接在新页面恢复 2 篇、10 条结论，0 个未捕获异常。
 
 ## 评分历史（如实保留，不抹掉虚高记录）
 

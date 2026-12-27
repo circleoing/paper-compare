@@ -105,7 +105,7 @@ v7.0 的设计系统与实测值见 [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.m
 - 真实浏览器视口巡检：320 / 360 / 390 / 640 / 641 / 768 / 900 / 1024 / 1280 / 1440 / 1920 宽度均无页面级横向滚动；对比表在自身容器内横向滚动；320px 极小屏证据链标题位于首屏下方（可接受），390×844 起证据内容进入首屏。
 - 分享 / 历史 / 打印 / 深色 / 移动端菜单均通过 E2E；打印关闭背景图形输出有效 PDF（E2E 场景约 240 KB；示例首屏独立打印为 5 页、约 430 KB，证据链在原文前）。
 - 文档截图由 `npm run docs:screenshots` 生成：`desktop.png`、`evidence.png`、`jump.png`（点击结论后的原文落点 + 上下文条）、`mobile.png`、`mobile-toolbar.png`、`dark.png`。
-- GitHub Pages 与在线分享的复核结果在推送后补写于此。
+- GitHub Pages 已更新到 **v7.0**（页面含 `Paper Comparator v7.0`、`paper-context` 与松绿令牌）。真实在线版 1440×1000 实测：证据链标题 y≈473、检查器 y≈543、首条原句 y≈664；点击结论后 A9 落点 y≈126 且 `document.activeElement` 为该句；上下文条切到 B2 后 `aria-current="true"`；点“回到证据链”后 hash 为 `#conclusionsSection`、标题顶 y≈68；网页模式分享生成 `https://circleoing.github.io/paper-compare/#v=...`，新页面恢复 2 篇、10 条结论，0 个未捕获异常。
 
 ## 已知测试边界
 
