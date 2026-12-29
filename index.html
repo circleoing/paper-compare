@@ -351,12 +351,37 @@ function keywords(t){
  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([w])=>w);
 }
 const numbersIn=t=>[...new Set(t.match(/\d[\d,.]*\s*(%|million|billion|years?|parameters?)?/gi)??[])].slice(0,14);
+
+/* 本地自动结论（无 API Key 也能出结论+证据链）：只陈述摘要里可核对的事实 */
+function genLocalConclusions(valid,lists,common){
+ const sents=valid.map(e=>splitSents(e.abstract).map(x=>x[0]));
+ const find=(i,kw)=>{const j=sents[i].findIndex(t=>t.toLowerCase().includes(kw));return j<0?null:L[i]+(j+1)};
+ const out=[];
+ if(common.length){
+  const ev=valid.map((_,i)=>find(i,common[0])).filter(Boolean);
+  out.push({text:`共同主题：两篇都围绕 ${common.slice(0,5).join("、")} 展开。`,evidence:ev.join(" "),level:ev.length>=2?"weak":"none",reason:"按共同高频关键词生成，点开看各篇原句"});
+ }
+ valid.forEach((e,i)=>{
+  const nums=numbersIn(e.abstract);
+  if(nums.length){
+   const ev=sents[i].map((t,j)=>/\d/.test(t)?L[i]+(j+1):null).filter(Boolean).slice(0,3);
+   out.push({text:`论文 ${L[i]} 报告的关键数字：${nums.slice(0,6).join("；")}。`,evidence:ev.join(" "),level:ev.length?"strong":"none",reason:"数字直接引自摘要原句"});
+  }
+  const uniq=lists[i].filter(k=>!lists.some((y,j)=>j!==i&&y.includes(k))).slice(0,5);
+  if(uniq.length){
+   const ev=find(i,uniq[0]);
+   out.push({text:`论文 ${L[i]} 的侧重：${uniq.join("、")}（另一篇摘要未高频出现）。`,evidence:ev||"",level:ev?"weak":"none",reason:"按各自独有高频词生成"});
+  }
+ });
+ out.push({text:`摘要规模：${valid.map((e,i)=>`论文 ${L[i]} ${sents[i].length} 句`).join("，")}。`,evidence:valid.map((_,i)=>L[i]+"1").join(" "),level:"weak",reason:"按分句结果统计"});
+ return out;
+}
 on("btnBuild",()=>{
  const valid=editors.filter(e=>e.abstract.trim());
  if(valid.length<2){alert("至少填两篇摘要。");return}
  const lists=valid.map(e=>keywords(e.abstract));
  const common=lists[0].filter(k=>lists.slice(1).every(x=>x.includes(k)));
- Object.assign(S,{mode:"custom",active:-1,sel:new Set(),conclusions:[],terms:[],
+ Object.assign(S,{mode:"custom",active:-1,sel:new Set(),conclusions:genLocalConclusions(valid,lists,common),terms:[],
   papers:valid.map(e=>({title:e.title,meta:e.meta,oneline:"",sentences:splitSents(e.abstract)})),
   table:[["句数",...valid.map(e=>String(splitSents(e.abstract).length))],
    ["词数（约）",...valid.map(e=>String(e.abstract.trim().split(/\s+/).length))],
